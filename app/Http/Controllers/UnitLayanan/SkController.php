@@ -40,9 +40,13 @@ class SkController extends Controller
 
     public function store(StoreSkRequest $request): RedirectResponse
     {
+        $data = $request->validated();
+        $idInstansi = $this->currentInstansiId();
+
         Sk::create([
-            ...$request->validated(),
-            'id_instansi' => $this->currentInstansiId(),
+            ...$data,
+            'id_instansi' => $idInstansi,
+            'nomor_perubahan' => Sk::nomorPerubahanBerdasarkanSebelumnya($idInstansi, $data),
         ]);
 
         return redirect()
@@ -68,7 +72,12 @@ class SkController extends Controller
             'SK yang sedang diperiksa atau sudah disetujui tidak dapat diubah.'
         );
 
-        $sk->update($request->validated());
+        $data = $request->validated();
+        $data['nomor_perubahan'] = Sk::nomorPerubahanBerdasarkanSebelumnya(
+            $sk->id_instansi,
+            $data
+        );
+        $sk->update($data);
 
         return redirect()
             ->route('unit_layanan.sk.index')
@@ -94,7 +103,7 @@ class SkController extends Controller
         $layananTerpilih = $sk->pelayanan()->orderBy('nama_layanan')->get();
         $layananTersedia = Pelayanan::query()
             ->milikInstansi($this->currentInstansiId())
-            ->whereDoesntHave('sks', fn ($query) => $query->where('status', 'Aktif'))
+            ->whereDoesntHave('sks', fn ($query) => $query->whereKey($sk->getKey()))
             ->orderBy('nama_layanan')
             ->get();
 
@@ -116,14 +125,6 @@ class SkController extends Controller
             409,
             'Layanan ini sudah tercatat pada SK tersebut.'
         );
-        abort_if(
-            $pelayanan->sks()
-                ->where('sk.id', '!=', $sk->id)
-                ->where('status', 'Aktif')
-                ->exists(),
-            409,
-            'Layanan ini sudah tercatat pada SK aktif lain.'
-        );
 
         DB::transaction(fn () => $sk->pelayanan()->attach($pelayanan->id));
 
@@ -139,7 +140,7 @@ class SkController extends Controller
 
         $sk->pelayanan()->detach($pelayanan->id);
 
-        return back()->with('success', 'Layanan dikembalikan ke daftar layanan yang belum memiliki SK.');
+        return back()->with('success', 'Layanan dikeluarkan dari SK ini dan tetap dapat digunakan pada SK lain.');
     }
 
     public function destroyLayanan(Sk $sk, Pelayanan $pelayanan): RedirectResponse

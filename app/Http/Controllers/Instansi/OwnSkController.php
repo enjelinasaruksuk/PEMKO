@@ -34,9 +34,13 @@ class OwnSkController extends Controller
     public function store(StoreSkRequest $request): RedirectResponse
     {
         $this->authorizeLevelOne();
+        $data = $request->validated();
+        $idInstansi = $this->currentInstansiId();
+
         Sk::create([
-            ...$request->validated(),
-            'id_instansi' => $this->currentInstansiId(),
+            ...$data,
+            'id_instansi' => $idInstansi,
+            'nomor_perubahan' => Sk::nomorPerubahanBerdasarkanSebelumnya($idInstansi, $data),
         ]);
 
         return redirect()->route('instansi.own_sk.index')->with('success', 'Data SK berhasil disimpan.');
@@ -47,7 +51,12 @@ class OwnSkController extends Controller
         $this->authorizeOwnership($sk);
         abort_unless($sk->status === 'Aktif' && $sk->isEditableByOwner(), 403, 'SK sedang diperiksa atau sudah disetujui.');
 
-        $sk->update($request->validated());
+        $data = $request->validated();
+        $data['nomor_perubahan'] = Sk::nomorPerubahanBerdasarkanSebelumnya(
+            $sk->id_instansi,
+            $data
+        );
+        $sk->update($data);
 
         return redirect()->route('instansi.own_sk.index')->with('success', 'Data SK berhasil diperbarui.');
     }
@@ -92,7 +101,7 @@ class OwnSkController extends Controller
         $layananTerpilih = $sk->pelayanan()->orderBy('nama_layanan')->get();
         $layananTersedia = Pelayanan::query()
             ->milikInstansi($idInstansi)
-            ->whereDoesntHave('sks', fn ($query) => $query->where('status', 'Aktif'))
+            ->whereDoesntHave('sks', fn ($query) => $query->whereKey($sk->getKey()))
             ->orderBy('nama_layanan')
             ->get();
 
@@ -113,11 +122,6 @@ class OwnSkController extends Controller
         $this->authorizeService($pelayanan);
         $this->authorizeChanges($sk);
         abort_if($sk->pelayanan()->whereKey($pelayanan->id)->exists(), 409, 'Layanan sudah dipilih.');
-        abort_if(
-            $pelayanan->sks()->where('sk.id', '!=', $sk->id)->where('status', 'Aktif')->exists(),
-            409,
-            'Layanan sudah terhubung ke SK aktif lain.'
-        );
 
         DB::transaction(fn () => $sk->pelayanan()->attach($pelayanan->id));
 

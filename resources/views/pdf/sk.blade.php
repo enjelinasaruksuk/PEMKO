@@ -1,6 +1,8 @@
 @php
     $jabatan = mb_strtoupper($kop->nama_jabatan ?: $kop->nama_unit);
     $unitUpper = mb_strtoupper($namaUnit);
+    $judulPelayanan = ($sk->label_perubahan ? 'PERUBAHAN '.$sk->label_perubahan.' ' : '')
+        .'STANDAR PELAYANAN '.$unitUpper;
     $clean = fn ($html) => strip_tags($html ?? '', '<p><br><ul><ol><li><strong><b><em><i><u>');
 
     $komponenPenyampaian = \App\Models\KomponenPelayanan::where('kategori', 'Penyampaian')
@@ -51,7 +53,7 @@
     KEPUTUSAN {{ $jabatan }} KOTA BATAM<br>
     NOMOR : {{ $sk->no_sk }}<br><br>
     TENTANG<br><br>
-    STANDAR PELAYANAN {{ $unitUpper }}<br>
+    {{ $judulPelayanan }}<br>
     KOTA BATAM<br><br>
     {{ $jabatan }} KOTA BATAM
 </div>
@@ -70,7 +72,7 @@
     </tr>
     <tr>
         <td></td><td>c.</td>
-        <td class="j">bahwa berdasarkan pertimbangan sebagaimana dimaksud dalam huruf a dan huruf b, perlu menetapkan Keputusan {{ $kop->nama_jabatan ?: $kop->nama_unit }} tentang Standar Pelayanan {{ $namaUnit }} di Lingkungan Pemerintah Kota Batam;</td>
+        <td class="j">bahwa berdasarkan pertimbangan sebagaimana dimaksud dalam huruf a dan huruf b, perlu menetapkan Keputusan {{ $kop->nama_jabatan ?: $kop->nama_unit }} tentang {{ $judulPelayanan }} di Lingkungan Pemerintah Kota Batam;</td>
     </tr>
     @foreach ($mengingat as $i => $teks)
     <tr>
@@ -89,7 +91,7 @@
 <table class="sk">
     <tr>
         <td width="100"><b>Menetapkan :</b></td>
-        <td class="j">STANDAR PELAYANAN {{ $unitUpper }} DI LINGKUNGAN PEMERINTAH KOTA BATAM.</td>
+        <td class="j">{{ $judulPelayanan }} DI LINGKUNGAN PEMERINTAH KOTA BATAM.</td>
     </tr>
     <tr>
         <td><b>KESATU :</b></td>
@@ -175,14 +177,14 @@
                     <tr>
                         <td>TENTANG</td>
                         <td>:</td>
-                        <td>STANDAR PELAYANAN (SP)<br>{{ mb_strtoupper($l->nama_layanan) }}<br>KOTA BATAM TAHUN {{ $sk->tanggal_sk->format('Y') }}</td>
+                        <td>{{ $sk->label_perubahan ? 'PERUBAHAN '.$sk->label_perubahan.' ' : '' }}STANDAR PELAYANAN (SP)<br>{{ mb_strtoupper($l->nama_layanan) }}<br>KOTA BATAM TAHUN {{ $sk->tanggal_sk->format('Y') }}</td>
                     </tr>
                 </table>
             </td>
         </tr>
     </table>
     <br>
-    <div class="c">STANDAR PELAYANAN (SP)<br>{{ mb_strtoupper($l->nama_layanan) }}</div>
+    <div class="c">{{ $sk->label_perubahan ? 'PERUBAHAN '.$sk->label_perubahan.' ' : '' }}STANDAR PELAYANAN (SP)<br>{{ mb_strtoupper($l->nama_layanan) }}</div>
     <br>
 
         @php($komponenMap = $l->komponenMap())

@@ -21,4 +21,13 @@ class SkWorkflowStateTest extends TestCase
             $this->assertFalse($sk->isEditableByOwner());
         }
     }
+
+    public function test_each_sk_revision_number_has_its_own_label(): void
+    {
+        $this->assertNull((new Sk(['nomor_perubahan' => 0]))->label_perubahan);
+        $this->assertSame('PERTAMA', (new Sk(['nomor_perubahan' => 1]))->label_perubahan);
+        $this->assertSame('KEDUA', (new Sk(['nomor_perubahan' => 2]))->label_perubahan);
+        $this->assertSame('KE-11', (new Sk(['nomor_perubahan' => 11]))->label_perubahan);
+    }
+
 }

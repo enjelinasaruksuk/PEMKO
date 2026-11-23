@@ -53,6 +53,8 @@ class PdfController extends Controller
     private function renderSk(Sk $sk, bool $preview = false)
     {
         $unit = $sk->instansi;
+        $namaInstansiLevel1 = $unit->induk?->nama_instansi
+            ?: $unit->nama_instansi;
         $this->authorizeAkses($sk);
 
         $kop = ProfilUnitLayanan::where('id_instansi', $unit->id_instansi)->first();
@@ -65,7 +67,7 @@ class PdfController extends Controller
 
         $lambangPath = public_path('images/lambang-batam.png');
         $logoSk = file_exists($lambangPath)
-            ? 'data:image/png;base64,'.base64_encode(file_get_contents($lambangPath))
+            ? 'data:image/png;base64,' . base64_encode(file_get_contents($lambangPath))
             : null;
 
         return Pdf::loadView('pdf.sk', [
@@ -76,8 +78,9 @@ class PdfController extends Controller
             'ttd' => $ttd,
             'layananList' => $sk->pelayanan()->with('details')->orderBy('nama_layanan')->get(),
             'perdaList' => $perdaList,
+            'namaInstansiLevel1' => $namaInstansiLevel1,
             'perwaliList' => $perwaliList,
-        ])->setPaper('a4')->stream(($preview ? 'Draf-SK-' : 'SK-').$sk->id.'.pdf');
+        ])->setPaper('a4')->stream(($preview ? 'Draf-SK-' : 'SK-') . $sk->id . '.pdf');
     }
 
     public function maklumat(Maklumat $maklumat)
@@ -85,25 +88,33 @@ class PdfController extends Controller
         abort_unless($maklumat->status === 'disetujui', 403, 'Maklumat belum disetujui.');
         $this->authorizeMaklumat($maklumat);
 
-        $kop = ProfilUnitLayanan::where('id_instansi', $maklumat->id_instansi)->first();
-        abort_if(! $kop, 404, 'Profil instansi belum dilengkapi, kop surat belum bisa dibuat.');
+        $maklumat->loadMissing('instansi.induk');
+        $instansiMaklumat = $maklumat->instansi;
+        abort_if(! $instansiMaklumat, 404, 'Instansi Maklumat tidak ditemukan.');
 
-        $nip = preg_replace('/\D/', '', $maklumat->nip_penjabat ?: ($kop->nip ?? ''));
+        $instansiPenandaTangan = $instansiMaklumat->induk ?: $instansiMaklumat;
+        $profilPenandaTangan = ProfilUnitLayanan::where('id_instansi', $instansiPenandaTangan->id_instansi)->first();
+        abort_if(! $profilPenandaTangan, 404, 'Profil instansi level 1 belum dilengkapi.');
+
+        $nip = preg_replace('/\D/', '', $profilPenandaTangan->nip ?? '');
         $ttd = $this->signatureImage($nip);
 
-        $logoPath = public_path('images/logo-batam.png');
-        $logo = file_exists($logoPath)
-            ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath))
-            : null;
+        $lambangPath = public_path('images/lambang-kota-batam.png');
+        $logoLayananPath = public_path('images/logo-berakhlak-bangga.png');
+        abort_unless(
+            file_exists($lambangPath) && file_exists($logoLayananPath),
+            500,
+            'Logo Maklumat belum tersedia.'
+        );
 
         return Pdf::loadView('pdf.maklumat', [
-            'maklumat' => $maklumat,
-            'kop' => $kop,
-            'logo' => $logo,
+            'namaInstansiLevel1' => $instansiPenandaTangan->nama_instansi,
+            'logoPemko' => 'data:image/png;base64,' . base64_encode(file_get_contents($lambangPath)),
+            'logoLayanan' => 'data:image/png;base64,' . base64_encode(file_get_contents($logoLayananPath)),
             'ttd' => $ttd,
-            'nip' => $nip,
-            'namaPejabat' => $maklumat->nama_penjabat ?: $kop->nama_kepala,
-        ])->setPaper('a4')->stream('Maklumat-'.$maklumat->id.'.pdf');
+            'namaPejabat' => $profilPenandaTangan->nama_kepala,
+            'jabatanPejabat' => $profilPenandaTangan->pangkat,
+        ])->setPaper('a4')->stream('Maklumat-' . $maklumat->id . '.pdf');
     }
 
     /**
@@ -153,6 +164,6 @@ class PdfController extends Controller
             'Spesimen tanda tangan untuk NIP pejabat tidak ditemukan.'
         );
 
-        return 'data:image/png;base64,'.$signature->gambar;
+        return 'data:image/png;base64,' . $signature->gambar;
     }
 }

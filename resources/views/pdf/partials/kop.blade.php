@@ -1,10 +1,13 @@
 @php
-    $jabatanKop = mb_strtoupper($kop->nama_jabatan ?: $kop->nama_unit);
-    $logoSrc = $logoSk ?: ($logo ?? null);
+$namaKop = $kop->instansi?->induk?->nama_instansi
+?: ($kop->instansi?->nama_instansi ?: ($kop->nama_jabatan ?: $kop->nama_unit));
 
-    if (empty($logoSrc)) {
-        $logoSrc = public_path('images/logobatam.jpg');
-    }
+$jabatanKop = mb_strtoupper($namaKop);
+$logoSrc = ($logoSk ?? null) ?: ($logo ?? null);
+
+if (empty($logoSrc)) {
+$logoSrc = public_path('images/logobatam.jpg');
+}
 @endphp
 
 <table width="100%" style="border-collapse:collapse; table-layout:fixed;">
@@ -12,7 +15,7 @@
         {{-- kolom kiri & kanan SAMA lebar supaya teks tepat di tengah halaman --}}
         <td width="18%" align="left" valign="middle" style="padding-left:4px;">
             @if ($logoSrc)
-                <img src="{{ $logoSrc }}" style="display:block; width:auto; height:92px; max-width:92px; object-fit:contain;">
+            <img src="{{ $logoSrc }}" style="display:block; width:auto; height:92px; max-width:92px; object-fit:contain;">
             @endif
         </td>
 

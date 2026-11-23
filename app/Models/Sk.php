@@ -15,6 +15,7 @@ class Sk extends Model
         'no_sk',
         'tanggal_sk',
         'jenis_sk',
+        'nomor_perubahan',
         'no_sk_sebelumnya',
         'status',
         'pengesahan',
@@ -55,6 +56,89 @@ class Sk extends Model
             self::REVIEW_DRAFT,
             self::REVIEW_NEEDS_CHANGES,
         ], true);
+    }
+
+    public function getNomorPerubahanAttribute(mixed $value): int
+    {
+        if ((int) $value > 0) {
+            return (int) $value;
+        }
+
+        return $this->nomorPerubahanDalamRantai();
+    }
+
+    public function getLabelPerubahanAttribute(): ?string
+    {
+        $nomorPerubahan = $this->nomor_perubahan;
+        if ($nomorPerubahan === 0) {
+            return null;
+        }
+
+        return match ($nomorPerubahan) {
+            1 => 'PERTAMA',
+            2 => 'KEDUA',
+            3 => 'KETIGA',
+            4 => 'KEEMPAT',
+            5 => 'KELIMA',
+            6 => 'KEENAM',
+            7 => 'KETUJUH',
+            8 => 'KEDELAPAN',
+            9 => 'KESEMBILAN',
+            10 => 'KESEPULUH',
+            default => 'KE-'.$nomorPerubahan,
+        };
+    }
+
+    private function nomorPerubahanDalamRantai(array $visited = []): int
+    {
+        $id = $this->getKey();
+        if ($id && in_array((int) $id, $visited, true)) {
+            return 0;
+        }
+
+        if ($id) {
+            $visited[] = (int) $id;
+        }
+
+        if ($this->jenis_sk !== 'Menggantikan SK Sebelumnya' || blank($this->no_sk_sebelumnya)) {
+            return 0;
+        }
+
+        $skSebelumnya = self::query()
+            ->where('id_instansi', $this->id_instansi)
+            ->where('no_sk', $this->no_sk_sebelumnya)
+            ->when($id, fn ($query) => $query->where($this->getKeyName(), '!=', $id))
+            ->latest('id')
+            ->first();
+
+        if (! $skSebelumnya) {
+            return 1;
+        }
+
+        $nomorTersimpan = (int) $skSebelumnya->getRawOriginal('nomor_perubahan');
+        $nomorSebelumnya = $nomorTersimpan > 0
+            ? $nomorTersimpan
+            : $skSebelumnya->nomorPerubahanDalamRantai($visited);
+
+        return $nomorSebelumnya + 1;
+    }
+
+    public static function nomorPerubahanBerdasarkanSebelumnya(int $idInstansi, array $data): int
+    {
+        if (
+            ($data['jenis_sk'] ?? null) !== 'Menggantikan SK Sebelumnya'
+            || blank($data['no_sk_sebelumnya'] ?? null)
+        ) {
+            return 0;
+        }
+
+        $skSebelumnya = self::query()
+            ->where('id_instansi', $idInstansi)
+            ->where('no_sk', $data['no_sk_sebelumnya'])
+            ->latest('id')
+            ->first();
+
+        return ($skSebelumnya?->nomor_perubahan ?? 0) + 1;
     }
 
     public function instansi()

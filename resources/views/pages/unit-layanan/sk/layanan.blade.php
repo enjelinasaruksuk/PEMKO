@@ -116,7 +116,7 @@
         <div class="mb-3">
             <div>
                 <h2 class="section-title mb-1">Pilih Layanan</h2>
-                <p class="page-description mb-0">Layanan yang belum tercatat pada SK aktif.</p>
+                <p class="page-description mb-0">Layanan instansi yang dapat digunakan pada SK ini, termasuk layanan dari SK sebelumnya.</p>
             </div>
         </div>
         <div class="table-responsive">
@@ -157,7 +157,7 @@
                         </td>
                     </tr>
                     @empty
-                    <tr><td colspan="5" class="text-center text-muted py-4">Semua layanan sudah tercatat pada SK.</td></tr>
+                    <tr><td colspan="5" class="text-center text-muted py-4">Tidak ada layanan lain yang tersedia dari instansi ini.</td></tr>
                     @endforelse
                 </tbody>
             </table>
