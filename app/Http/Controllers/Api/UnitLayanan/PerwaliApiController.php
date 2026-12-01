@@ -29,7 +29,7 @@ class PerwaliApiController extends Controller
      */
     public function index()
     {
-        $data = Perwali::where('id_instansi', $this->currentInstansiId())
+        $data = Perwali::where('id_instansi', $this->currentInstansiId(false))
             ->latest()
             ->get(['id', 'tentang']);
 
@@ -55,13 +55,13 @@ class PerwaliApiController extends Controller
         ]);
 
         $perwali = Perwali::create([
-            'id_instansi' => $this->currentInstansiId(),
-            'tentang'     => $validated['tentang'],
+            'id_instansi' => $this->currentInstansiId(false),
+            'tentang' => $validated['tentang'],
         ]);
 
         return response()->json([
             'message' => 'Peraturan Wali Kota berhasil ditambahkan.',
-            'data'    => $perwali,
+            'data' => $perwali,
         ], 201);
     }
 
@@ -71,6 +71,7 @@ class PerwaliApiController extends Controller
      * @authenticated
      *
      * @urlParam perwali integer required ID Perwali. Example: 1
+     *
      * @bodyParam tentang string required Isi lengkap peraturan yang diperbarui. Example: Peraturan Walikota (Perwali) Kota Batam Nomor 4 Tahun 2025 tentang Perubahan Atas Peraturan Wali Kota Batam Nomor 47 Tahun 2023 Tentang Penyelenggaraan Pengelolaan Tanah Di Atas Hak Pengelolaan Pemerintah Kota Batam (revisi)
      *
      * @response 200 {
@@ -80,6 +81,12 @@ class PerwaliApiController extends Controller
      */
     public function update(Request $request, Perwali $perwali)
     {
+        abort_unless(
+            (int) $perwali->id_instansi === $this->currentInstansiId(false),
+            403,
+            'Data Perwali bukan milik instansi akun Anda.'
+        );
+
         $validated = $request->validate([
             'tentang' => ['required', 'string'],
         ]);
@@ -88,7 +95,7 @@ class PerwaliApiController extends Controller
 
         return response()->json([
             'message' => 'Peraturan Wali Kota berhasil diperbarui.',
-            'data'    => $perwali,
+            'data' => $perwali,
         ]);
     }
 
@@ -105,6 +112,12 @@ class PerwaliApiController extends Controller
      */
     public function destroy(Perwali $perwali)
     {
+        abort_unless(
+            (int) $perwali->id_instansi === $this->currentInstansiId(false),
+            403,
+            'Data Perwali bukan milik instansi akun Anda.'
+        );
+
         $perwali->delete();
 
         return response()->json([

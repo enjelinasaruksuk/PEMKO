@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Pengguna;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * @group Authentication
@@ -44,12 +44,20 @@ class LoginApiController extends Controller
 
         $pengguna = Pengguna::where('username', $request->username)->first();
 
-        if (! $pengguna || $pengguna->status !== 'aktif') {
-            return response()->json(['message' => 'Akun tidak ditemukan atau belum aktif.'], 401);
+        if (! $pengguna || ! $pengguna->password || ! Hash::check($request->password, $pengguna->password)) {
+            return $this->loginError('Username/email atau kata sandi salah');
         }
 
-        if (! Auth::validate(['username' => $request->username, 'password' => $request->password])) {
-            return response()->json(['message' => 'Username atau kata sandi salah.'], 401);
+        if ($pengguna->status === 'pending') {
+            return $this->loginError('Akun Anda masih menunggu persetujuan admin.');
+        }
+
+        if ($pengguna->status === 'nonaktif') {
+            return $this->loginError('Akun Anda telah dinonaktifkan. Silakan hubungi admin.');
+        }
+
+        if ($pengguna->status !== 'aktif') {
+            return $this->loginError('Akun tidak ditemukan atau belum aktif.');
         }
 
         $pengguna->update(['masuk_terakhir' => now()]);
@@ -61,5 +69,13 @@ class LoginApiController extends Controller
             'token' => $token,
             'user' => $pengguna,
         ]);
+    }
+
+    private function loginError(string $message)
+    {
+        return response()->json([
+            'message' => $message,
+            'errors' => ['username' => [$message]],
+        ], 401);
     }
 }

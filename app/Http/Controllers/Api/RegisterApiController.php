@@ -7,6 +7,7 @@ use App\Models\Instansi;
 use App\Models\Pengguna;
 use App\Models\Role;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * @group Authentication
@@ -27,15 +28,31 @@ class RegisterApiController extends Controller
      *   "message": "Pengajuan akun berhasil dikirim. Menunggu persetujuan admin."
      * }
      * @response 422 {
-     *   "message": "Instansi ini sudah punya pengajuan yang masih menunggu persetujuan."
+     *   "message": "The given data was invalid.",
+     *   "errors": {
+     *     "instansi_level_1": ["The selected instansi level 1 is invalid."]
+     *   }
      * }
      */
     public function register(Request $request)
     {
         $request->validate([
             'level_akun' => 'required|in:1,2',
-            'instansi_level_1' => 'required|exists:instansi,id_instansi',
-            'instansi_level_2' => $request->level_akun == 2 ? 'required|exists:instansi,id_instansi' : 'nullable',
+            'instansi_level_1' => [
+                'required',
+                Rule::exists('instansi', 'id_instansi')
+                    ->where('level_instansi', 1)
+                    ->where('status', 'aktif'),
+            ],
+            'instansi_level_2' => $request->level_akun == 2
+                ? [
+                    'required',
+                    Rule::exists('instansi', 'id_instansi')
+                        ->where('level_instansi', 2)
+                        ->where('status', 'aktif')
+                        ->where('id_instansi_induk', $request->input('instansi_level_1')),
+                ]
+                : ['nullable'],
             'email' => 'required|email',
         ]);
 

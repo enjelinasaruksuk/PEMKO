@@ -53,15 +53,15 @@ class ProfileApiController extends Controller
      */
     public function show(Request $request)
     {
-        $idInstansi = $this->currentInstansiId();
+        $idInstansi = $this->currentInstansiId(false);
 
         $profile = ProfilUnitLayanan::where('id_instansi', $idInstansi)->first();
-        $perda   = Perda::where('id_instansi', $idInstansi)->latest()->get(['id', 'tentang']);
+        $perda = Perda::where('id_instansi', $idInstansi)->latest()->get(['id', 'tentang']);
         $perwali = Perwali::where('id_instansi', $idInstansi)->latest()->get(['id', 'tentang']);
 
         return response()->json([
             'profile' => $profile,
-            'perda'   => $perda,
+            'perda' => $perda,
             'perwali' => $perwali,
         ]);
     }
@@ -93,24 +93,24 @@ class ProfileApiController extends Controller
     public function update(Request $request)
     {
         $validated = $request->validate([
-            'nama_unit'   => ['nullable', 'string', 'max:255'],
+            'nama_unit' => ['nullable', 'string', 'max:255'],
             'nama_kepala' => ['nullable', 'string', 'max:255'],
-            'jabatan'     => ['nullable', 'in:Non PLT,PLT'],
-            'website'     => ['nullable', 'string', 'max:255'],
-            'alamat'      => ['nullable', 'string'],
-            'nip'         => ['nullable', 'string', 'max:50'],
-            'pangkat'     => ['nullable', 'string', 'max:100'],
-            'email'       => ['nullable', 'email', 'max:255'],
-            'misi'        => ['nullable', 'string'],
-            'telepon'     => ['nullable', 'string', 'max:50'],
-            'faksimile'   => ['nullable', 'string', 'max:50'],
-            'motto'       => ['nullable', 'string'],
-            'visi'        => ['nullable', 'string'],
+            'jabatan' => ['nullable', 'in:Non PLT,PLT'],
+            'website' => ['nullable', 'string', 'max:255'],
+            'alamat' => ['nullable', 'string'],
+            'nip' => ['nullable', 'string', 'max:50'],
+            'pangkat' => ['nullable', 'string', 'max:100'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'misi' => ['nullable', 'string'],
+            'telepon' => ['nullable', 'string', 'max:50'],
+            'faksimile' => ['nullable', 'string', 'max:50'],
+            'motto' => ['nullable', 'string'],
+            'visi' => ['nullable', 'string'],
             'nama_jabatan' => ['nullable', 'string', 'max:255'],
         ]);
 
         $profile = ProfilUnitLayanan::updateOrCreate(
-            ['id_instansi' => $this->currentInstansiId()],
+            ['id_instansi' => $this->currentInstansiId(false)],
             $validated
         );
 

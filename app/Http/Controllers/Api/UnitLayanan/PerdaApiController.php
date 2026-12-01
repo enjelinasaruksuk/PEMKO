@@ -29,7 +29,7 @@ class PerdaApiController extends Controller
      */
     public function index()
     {
-        $data = Perda::where('id_instansi', $this->currentInstansiId())
+        $data = Perda::where('id_instansi', $this->currentInstansiId(false))
             ->latest()
             ->get(['id', 'tentang']);
 
@@ -55,13 +55,13 @@ class PerdaApiController extends Controller
         ]);
 
         $perda = Perda::create([
-            'id_instansi' => $this->currentInstansiId(),
-            'tentang'     => $validated['tentang'],
+            'id_instansi' => $this->currentInstansiId(false),
+            'tentang' => $validated['tentang'],
         ]);
 
         return response()->json([
             'message' => 'Peraturan Daerah berhasil ditambahkan.',
-            'data'    => $perda,
+            'data' => $perda,
         ], 201);
     }
 
@@ -71,6 +71,7 @@ class PerdaApiController extends Controller
      * @authenticated
      *
      * @urlParam perda integer required ID Perda. Example: 1
+     *
      * @bodyParam tentang string required Isi lengkap peraturan yang diperbarui. Example: Peraturan Daerah (Perda) Kota Batam Nomor 1 Tahun 2026 tentang Penyelenggaraan Administrasi Kependudukan (revisi)
      *
      * @response 200 {
@@ -80,6 +81,12 @@ class PerdaApiController extends Controller
      */
     public function update(Request $request, Perda $perda)
     {
+        abort_unless(
+            (int) $perda->id_instansi === $this->currentInstansiId(false),
+            403,
+            'Data Perda bukan milik instansi akun Anda.'
+        );
+
         $validated = $request->validate([
             'tentang' => ['required', 'string'],
         ]);
@@ -88,7 +95,7 @@ class PerdaApiController extends Controller
 
         return response()->json([
             'message' => 'Peraturan Daerah berhasil diperbarui.',
-            'data'    => $perda,
+            'data' => $perda,
         ]);
     }
 
@@ -105,6 +112,12 @@ class PerdaApiController extends Controller
      */
     public function destroy(Perda $perda)
     {
+        abort_unless(
+            (int) $perda->id_instansi === $this->currentInstansiId(false),
+            403,
+            'Data Perda bukan milik instansi akun Anda.'
+        );
+
         $perda->delete();
 
         return response()->json([

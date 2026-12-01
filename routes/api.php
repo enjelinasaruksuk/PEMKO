@@ -20,7 +20,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/logout', [LogoutApiController::class, 'logout']);
 
-    Route::prefix('unit-layanan')->name('api.unit_layanan.')->group(function () {
+    Route::prefix('unit-layanan')
+        ->name('api.unit_layanan.')
+        ->middleware('role:unit_layanan')
+        ->group(function () {
 
         Route::get('/profile', [ProfileApiController::class, 'show'])
             ->name('profile.show');
