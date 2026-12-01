@@ -1,5 +1,6 @@
 @php
-    $jabatan = mb_strtoupper($kop->nama_jabatan ?: $kop->nama_unit);
+    $namaKeputusan = mb_strtoupper($namaInstansiLevel1 ?: $namaUnit);
+    $namaPemilikSk = trim((string) ($namaUnit ?? '')) ?: 'Instansi';
     $unitUpper = mb_strtoupper($namaUnit);
     $judulPelayanan = ($sk->label_perubahan ? 'PERUBAHAN '.$sk->label_perubahan.' ' : '')
         .'STANDAR PELAYANAN '.$unitUpper;
@@ -50,12 +51,12 @@
 @include('pdf.partials.kop')
 
 <div class="c">
-    KEPUTUSAN {{ $jabatan }} KOTA BATAM<br>
+    KEPUTUSAN {{ $namaKeputusan }} KOTA BATAM<br>
     NOMOR : {{ $sk->no_sk }}<br><br>
     TENTANG<br><br>
     {{ $judulPelayanan }}<br>
     KOTA BATAM<br><br>
-    {{ $jabatan }} KOTA BATAM
+    {{ $namaKeputusan }} KOTA BATAM
 </div>
 
 <br>
@@ -72,7 +73,7 @@
     </tr>
     <tr>
         <td></td><td>c.</td>
-        <td class="j">bahwa berdasarkan pertimbangan sebagaimana dimaksud dalam huruf a dan huruf b, perlu menetapkan Keputusan {{ $kop->nama_jabatan ?: $kop->nama_unit }} tentang {{ $judulPelayanan }} di Lingkungan Pemerintah Kota Batam;</td>
+        <td class="j">bahwa berdasarkan pertimbangan sebagaimana dimaksud dalam huruf a dan huruf b, perlu menetapkan Keputusan {{ $namaPemilikSk }} tentang {{ $judulPelayanan }} di Lingkungan Pemerintah Kota Batam;</td>
     </tr>
     @foreach ($mengingat as $i => $teks)
     <tr>
@@ -149,7 +150,7 @@
     @if ($adaPencabutan)
     <tr>
         <td><b>KEENAM :</b></td>
-        <td class="j">Pada saat Keputusan ini mulai berlaku, Keputusan {{ $jabatan }} Kota Batam Nomor {{ $sk->no_sk_sebelumnya }} dicabut dan dinyatakan tidak berlaku.</td>
+        <td class="j">Pada saat Keputusan ini mulai berlaku, Keputusan {{ $namaPemilikSk }} Kota Batam Nomor {{ $sk->no_sk_sebelumnya }} dicabut dan dinyatakan tidak berlaku.</td>
     </tr>
     @endif
     <tr>
@@ -167,7 +168,7 @@
         <tr>
             <td width="48%"></td>
             <td width="52%" align="left" valign="top">
-                <div style="font-weight:bold; margin-bottom:4px;">LAMPIRAN : KEPUTUSAN {{ $jabatan }}</div>
+                <div style="font-weight:bold; margin-bottom:4px;">LAMPIRAN : KEPUTUSAN {{ mb_strtoupper($namaPemilikSk) }}</div>
                 <table style="font-size:11pt; border-collapse:collapse; line-height:1.25;">
                     <tr>
                         <td width="62">NOMOR</td>

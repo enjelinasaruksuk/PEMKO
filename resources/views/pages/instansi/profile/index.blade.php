@@ -41,6 +41,10 @@
                     <div class="profile-value">{{ $profile->nama_kepala ?? '-' }}</div>
                 </div>
                 <div class="profile-item">
+                    <div class="profile-label">NAMA JABATAN</div>
+                    <div class="profile-value">{{ $profile->nama_jabatan ?? '-' }}</div>
+                </div>
+                <div class="profile-item">
                     <div class="profile-label">Jabatan</div>
                     <div class="profile-value">{{ $profile->jabatan ?? '-' }}</div>
                 </div>
