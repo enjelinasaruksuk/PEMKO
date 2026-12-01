@@ -12,7 +12,7 @@ use App\Http\Controllers\Admin\InstansiController;
 
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', 'role:admin', 'no-cache'])
+    ->middleware(['auth', 'active-account', 'role:admin', 'no-cache'])
     ->group(function () {
 
         /*

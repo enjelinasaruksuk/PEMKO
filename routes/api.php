@@ -14,7 +14,7 @@ Route::post('/login', [LoginApiController::class, 'login']);
 
 Route::post('/register', [RegisterApiController::class, 'register']);
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'active-account'])->group(function () {
 
     Route::get('/user', [UserApiController::class, 'show']);
 

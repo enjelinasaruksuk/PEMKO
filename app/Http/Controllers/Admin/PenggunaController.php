@@ -140,9 +140,16 @@ class PenggunaController extends Controller
             'Hanya akun aktif atau nonaktif yang dapat diubah statusnya.'
         );
 
-        $pengguna->update([
-            'status' => $pengguna->status === 'aktif' ? 'nonaktif' : 'aktif',
-        ]);
+        DB::transaction(function () use ($pengguna): void {
+            $willBeDisabled = $pengguna->status === 'aktif';
+            $pengguna->update([
+                'status' => $willBeDisabled ? 'nonaktif' : 'aktif',
+            ]);
+
+            if ($willBeDisabled) {
+                $pengguna->tokens()->delete();
+            }
+        });
 
         return redirect()
             ->route('admin.pengguna.index')
@@ -166,6 +173,7 @@ class PenggunaController extends Controller
 
         DB::transaction(function () use ($pengguna, $password): void {
             $pengguna->update(['password' => Hash::make($password)]);
+            $pengguna->tokens()->delete();
 
             Mail::to($pengguna->email)
                 ->send(new PasswordDiaturUlangMail($pengguna, $password));
@@ -191,6 +199,7 @@ class PenggunaController extends Controller
         );
 
         DB::transaction(function () use ($pengguna): void {
+            $pengguna->tokens()->delete();
             $idInstansi = $pengguna->id_instansi;
 
             if ($idInstansi) {
