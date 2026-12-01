@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Instansi;
+use App\Models\Pengguna;
 use App\Models\Sk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ class SkController extends Controller
             ->whereIn('review_status', [
                 Sk::REVIEW_PENDING_ADMIN,
                 Sk::REVIEW_NEEDS_CHANGES,
+                Sk::REVIEW_PENDING_INSTANSI,
             ])
             ->with(['instansi.induk'])
             ->with('messages')
@@ -25,17 +27,49 @@ class SkController extends Controller
             ->latest('submitted_at')
             ->get();
 
+        $destinationIds = $skList
+            ->map(fn (Sk $sk) => $this->destinationFor($sk)?->id_instansi)
+            ->filter()
+            ->unique()
+            ->values();
+        $activeDestinationIds = Instansi::query()
+            ->whereIn('id_instansi', $destinationIds)
+            ->where('status', 'aktif')
+            ->whereHas('pengguna', fn ($query) => $query->where('status', 'aktif'))
+            ->pluck('id_instansi');
+
+        $skList = $skList
+            ->filter(function (Sk $sk) use ($activeDestinationIds): bool {
+                $destination = $this->destinationFor($sk);
+                $destinationUnavailable = ! $destination
+                    || ! $activeDestinationIds->contains($destination->id_instansi);
+
+                $sk->setAttribute(
+                    'destination_unavailable',
+                    $sk->review_status === Sk::REVIEW_PENDING_INSTANSI && $destinationUnavailable
+                );
+
+                return $sk->review_status !== Sk::REVIEW_PENDING_INSTANSI || $destinationUnavailable;
+            })
+            ->values();
+
         return view('pages.admin.sk.index', compact('skList'));
     }
 
     public function show(Sk $sk): View
     {
-        abort_unless(in_array($sk->review_status, [
-            Sk::REVIEW_PENDING_ADMIN,
-            Sk::REVIEW_NEEDS_CHANGES,
-        ], true), 404);
-
         $sk->load(['instansi.induk', 'pelayanan', 'messages']);
+        $destinationUnavailable = ! $this->destinationCanProcess($sk);
+        $stuckAtDestination = $sk->review_status === Sk::REVIEW_PENDING_INSTANSI && $destinationUnavailable;
+        abort_unless(
+            in_array($sk->review_status, [
+                Sk::REVIEW_PENDING_ADMIN,
+                Sk::REVIEW_NEEDS_CHANGES,
+            ], true)
+                || $stuckAtDestination,
+            404
+        );
+        $sk->setAttribute('destination_unavailable', $stuckAtDestination);
 
         return view('pages.admin.sk.show', compact('sk'));
     }
@@ -76,6 +110,13 @@ class SkController extends Controller
             422,
             'Instansi tujuan belum aktif.'
         );
+        abort_unless(
+            Pengguna::where('id_instansi', $idInstansiTujuan)
+                ->where('status', 'aktif')
+                ->exists(),
+            422,
+            'Instansi tujuan belum memiliki akun aktif.'
+        );
 
         $sk->update([
             'review_status' => Sk::REVIEW_PENDING_INSTANSI,
@@ -90,7 +131,11 @@ class SkController extends Controller
 
     public function returnToOwner(Request $request, Sk $sk): RedirectResponse
     {
-        abort_unless($sk->review_status === Sk::REVIEW_PENDING_ADMIN, 404);
+        abort_unless(
+            $sk->review_status === Sk::REVIEW_PENDING_ADMIN
+                || ($sk->review_status === Sk::REVIEW_PENDING_INSTANSI && ! $this->destinationCanProcess($sk)),
+            404
+        );
 
         $validated = $request->validate([
             'review_comment' => ['required', 'string', 'max:5000'],
@@ -141,5 +186,21 @@ class SkController extends Controller
                 'admin_reviewed_at' => now(),
             ]);
         });
+    }
+
+    private function destinationFor(Sk $sk): ?Instansi
+    {
+        $owner = $sk->instansi;
+
+        return $owner?->level_instansi === 2 ? $owner->induk : $owner;
+    }
+
+    private function destinationCanProcess(Sk $sk): bool
+    {
+        $destination = $this->destinationFor($sk);
+
+        return $destination !== null
+            && $destination->status === 'aktif'
+            && $destination->pengguna()->where('status', 'aktif')->exists();
     }
 }

@@ -9,7 +9,6 @@ use App\Models\Sk;
 use App\Models\TandaTangan;
 use App\Traits\ResolvesInstansiId;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -21,7 +20,13 @@ class SkController extends Controller
     {
         $unitLayananList = Instansi::where('id_instansi_induk', $this->currentInstansiId())
             ->where('level_instansi', 2)
-            ->where('status', 'aktif')
+            ->where(function ($query) {
+                $query->where('status', 'aktif')
+                    ->orWhereHas('sk', fn ($skQuery) => $skQuery->whereIn('review_status', [
+                        Sk::REVIEW_PENDING_INSTANSI,
+                        Sk::REVIEW_APPROVED,
+                    ]));
+            })
             ->withCount('pengguna')
             ->orderBy('nama_instansi')
             ->get();
@@ -125,7 +130,6 @@ class SkController extends Controller
             ]);
         }
 
-        
         $nip = preg_replace('/\D/', '', $profil->nip);
         $tandaTangan = $nip ? TandaTangan::find($nip) : null;
 
@@ -134,8 +138,6 @@ class SkController extends Controller
                 'ttd' => 'Spesimen tanda tangan untuk NIP pejabat belum tersedia di database.',
             ]);
         }
-
-
 
         $sk->update([
             'pengesahan' => 'Sudah disetujui',
@@ -154,8 +156,7 @@ class SkController extends Controller
     {
         abort_unless(
             $unit->level_instansi === 2
-                && $unit->id_instansi_induk === $this->currentInstansiId()
-                && strtolower($unit->status) === 'aktif',
+                && $unit->id_instansi_induk === $this->currentInstansiId(),
             404,
             'Unit layanan tidak ditemukan.'
         );

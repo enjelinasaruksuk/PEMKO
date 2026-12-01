@@ -69,6 +69,12 @@
         </div>
     </section>
 
+    @if ($sk->review_status === \App\Models\Sk::REVIEW_PENDING_INSTANSI && $sk->destination_unavailable)
+        <div class="alert alert-warning">
+            Tujuan nonaktif / tanpa akun aktif. SK belum dapat diproses oleh instansi tujuan. Kembalikan SK ke unit dengan pesan yang menjelaskan kondisi ini.
+        </div>
+    @endif
+
     <section class="sk-main-card">
         <div class="sk-section-header">
             <div>
@@ -83,6 +89,11 @@
                     <i class="bi bi-chat-left-text me-1"></i> Buka Percakapan
                 </button>
                 <span class="text-muted align-self-center">SK menunggu balasan Unit Pelayanan.</span>
+            @elseif ($sk->review_status === \App\Models\Sk::REVIEW_PENDING_INSTANSI && $sk->destination_unavailable)
+                <button type="button" class="btn btn-outline-danger"
+                        data-bs-toggle="modal" data-bs-target="#skConversation{{ $sk->id }}">
+                    <i class="bi bi-arrow-return-left me-1"></i> Kirim pesan & kembalikan ke unit
+                </button>
             @else
                 <button type="button" class="btn btn-outline-danger"
                         data-bs-toggle="modal" data-bs-target="#skConversation{{ $sk->id }}">

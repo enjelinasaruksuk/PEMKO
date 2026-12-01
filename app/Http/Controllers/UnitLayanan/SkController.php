@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UnitLayanan\StoreSkRequest;
 use App\Http\Requests\UnitLayanan\UpdateSkRequest;
 use App\Http\Requests\UnitLayanan\UpdateSkStatusRequest;
+use App\Models\Instansi;
 use App\Models\Pelayanan;
+use App\Models\Pengguna;
 use App\Models\Sk;
 use App\Traits\ResolvesInstansiId;
 use Illuminate\Http\RedirectResponse;
@@ -196,6 +198,17 @@ class SkController extends Controller
         abort_if($sk->status !== 'Aktif', 422, 'SK harus aktif sebelum dikirim ke Admin.');
         abort_unless($sk->isEditableByOwner(), 403, 'SK sedang dalam proses pemeriksaan atau sudah disetujui.');
         abort_unless($sk->pelayanan()->exists(), 422, 'Pilih minimal satu layanan sebelum mengirim SK ke Admin.');
+
+        $instansiInduk = Instansi::find(auth()->user()->instansi?->id_instansi_induk);
+        abort_unless(
+            $instansiInduk
+                && $instansiInduk->status === 'aktif'
+                && Pengguna::where('id_instansi', $instansiInduk->id_instansi)
+                    ->where('status', 'aktif')
+                    ->exists(),
+            422,
+            'SK tidak dapat dikirim karena instansi induk sedang nonaktif atau belum memiliki akun aktif. Hubungi administrator.'
+        );
 
         $sk->update([
             'review_status' => Sk::REVIEW_PENDING_ADMIN,

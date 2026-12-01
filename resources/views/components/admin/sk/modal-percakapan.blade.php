@@ -36,7 +36,9 @@
                     <input type="hidden" name="return_to" value="{{ $returnToDetail ? 'detail' : 'index' }}">
                     <label for="adminReply{{ $sk->id }}" class="form-label">Pesan untuk Unit Pelayanan</label>
                     <textarea id="adminReply{{ $sk->id }}" name="review_comment" class="form-control"
-                              rows="3" maxlength="5000" required>{{ old('review_comment') }}</textarea>
+                              rows="3" maxlength="5000" required>{{ old('review_comment', $sk->destination_unavailable
+                                  ? 'SK dikembalikan karena instansi tujuan nonaktif atau belum memiliki akun aktif. Silakan kirim kembali setelah kondisi tersebut ditangani.'
+                                  : '') }}</textarea>
                     @if ($sk->review_status !== \App\Models\Sk::REVIEW_NEEDS_CHANGES)
                         <div class="form-text">Pesan ini akan dikirim sekaligus mengembalikan SK untuk diperbaiki.</div>
                     @endif

@@ -70,8 +70,13 @@
                                 <td class="text-center">
                                     @if ($sk->review_status === \App\Models\Sk::REVIEW_NEEDS_CHANGES)
                                         <span class="approval pending"><i class="bi bi-clock"></i> Perlu diperbaiki</span>
+                                    @elseif ($sk->review_status === \App\Models\Sk::REVIEW_PENDING_INSTANSI)
+                                        <span class="approval pending"><i class="bi bi-clock"></i> Menunggu Instansi</span>
                                     @else
                                         <span class="approval pending"><i class="bi bi-clock"></i> Menunggu Admin</span>
+                                    @endif
+                                    @if ($sk->review_status === \App\Models\Sk::REVIEW_PENDING_INSTANSI && $sk->destination_unavailable)
+                                        <div class="small text-danger mt-1">Tujuan nonaktif / tanpa akun aktif</div>
                                     @endif
                                 </td>
                                 <td class="text-center">
