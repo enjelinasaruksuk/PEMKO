@@ -11,13 +11,13 @@ class AkunDisetujuiMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public Pengguna $pengguna, public string $passwordPlain)
-    {
-    }
+    public function __construct(public Pengguna $pengguna, public string $passwordPlain) {}
 
     public function build()
     {
-        return $this->subject('Akun Anda Telah Disetujui - ASAP')
-            ->view('emails.akun_disetujui');
+        return $this->from(config('mail.from.address'), config('mail.from.name'))
+            ->subject('Informasi akun ASAP - Pemko Batam')
+            ->view('emails.akun_disetujui')
+            ->text('emails.akun_disetujui_text');
     }
 }

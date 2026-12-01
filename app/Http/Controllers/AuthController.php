@@ -7,6 +7,7 @@ use App\Models\Pengguna;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
 
@@ -22,36 +23,41 @@ class AuthController extends Controller
     }
 
     public function login(Request $request)
-{
-    $request->validate([
-        'username' => 'required|string',
-        'password' => 'required|string',
-    ]);
+    {
+        $request->validate([
+            'username' => 'required|string',
+            'password' => 'required|string',
+        ]);
 
-    $pesanGagal = 'Username/email atau kata sandi salah. Periksa kembali data pada email persetujuan akun Anda.';
+        $pesanGagal = 'Username/email atau kata sandi salah';
 
-    $login = trim($request->input('username'));
-    $pengguna = Pengguna::query()
-        ->where('username', $login)
-        ->orWhere('email', $login)
-        ->first();
+        $login = trim($request->input('username'));
+        $pengguna = Pengguna::query()
+            ->where('username', $login)
+            ->orWhere('email', $login)
+            ->first();
 
-    if (! $pengguna) {
-        return back()->withInput($request->only('username'))
-            ->withErrors(['username' => $pesanGagal]);
-    }
+        if (! $pengguna || ! $pengguna->password || ! Hash::check($request->password, $pengguna->password)) {
+            return back()->withInput($request->only('username'))
+                ->withErrors(['username' => $pesanGagal]);
+        }
 
-    if ($pengguna->status !== 'aktif') {
-        return back()->withInput($request->only('username'))
-            ->withErrors(['username' => 'Akun belum aktif. Hubungi administrator.']);
-    }
+        if ($pengguna->status === 'pending') {
+            return back()->withInput($request->only('username'))
+                ->withErrors(['username' => 'Akun Anda masih menunggu persetujuan admin.']);
+        }
 
-    if ($pengguna->instansi && $pengguna->instansi->status !== 'aktif') {
-        return back()->withInput($request->only('username'))
-            ->withErrors(['username' => 'Instansi ini sedang tidak aktif. Hubungi administrator.']);
-    }
+        if ($pengguna->status === 'nonaktif') {
+            return back()->withInput($request->only('username'))
+                ->withErrors(['username' => 'Akun Anda telah dinonaktifkan. Silakan hubungi admin.']);
+        }
 
-    if (Auth::attempt(['username' => $pengguna->username, 'password' => $request->password])) {
+        if ($pengguna->status !== 'aktif') {
+            return back()->withInput($request->only('username'))
+                ->withErrors(['username' => 'Akun belum aktif. Hubungi administrator.']);
+        }
+
+        Auth::login($pengguna);
         $request->session()->regenerate();
 
         $user = Auth::user();
@@ -59,10 +65,6 @@ class AuthController extends Controller
 
         return redirect()->to($this->redirectPath($user));
     }
-
-    return back()->withInput($request->only('username'))
-        ->withErrors(['username' => $pesanGagal]);
-}
 
     private function redirectPath(Pengguna $user): string
     {

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
 </head>
 <body style="font-family: Arial, sans-serif; color: #173b69;">
-    <h2 style="color: #163f73;">Akun Anda Telah Disetujui</h2>
+    <h2 style="color: #163f73;">Informasi akun ASAP Pemko Batam</h2>
 
     <p>Halo <strong>{{ $pengguna->nama_pengguna }}</strong>,</p>
 
@@ -23,6 +23,6 @@
 
     <p>Silakan login melalui: <a href="{{ route('login') }}">{{ route('login') }}</a></p>
 
-    <p style="color: #6c7a8f; font-size: 13px;">Demi keamanan, segera ganti password Anda setelah login pertama kali.</p>
+    <p style="color: #6c7a8f; font-size: 13px;">Jangan bagikan password ini kepada pihak lain. Jika lupa atau dicurigai bocor, hubungi administrator untuk reset password.</p>
 </body>
 </html>

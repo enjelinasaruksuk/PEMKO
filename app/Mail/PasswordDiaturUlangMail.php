@@ -15,7 +15,9 @@ class PasswordDiaturUlangMail extends Mailable
 
     public function build(): static
     {
-        return $this->subject('Password Akun ASAP Diatur Ulang')
-            ->view('emails.password_diatur_ulang');
+        return $this->from(config('mail.from.address'), config('mail.from.name'))
+            ->subject('Informasi akun ASAP - Pemko Batam')
+            ->view('emails.password_diatur_ulang')
+            ->text('emails.password_diatur_ulang_text');
     }
 }
