@@ -99,21 +99,20 @@ class PdfController extends Controller
         $nip = preg_replace('/\D/', '', $profilPenandaTangan->nip ?? '');
         $ttd = $this->signatureImage($nip);
 
-        $lambangPath = public_path('images/lambang-kota-batam.png');
-        $logoLayananPath = public_path('images/logo-berakhlak-bangga.png');
+        $lambangPath = public_path('images/lambang-batam.png');
+        $latarPath = public_path('images/maklumat/latar-maklumat-hd.jpg');
         abort_unless(
-            file_exists($lambangPath) && file_exists($logoLayananPath),
+            file_exists($lambangPath) && file_exists($latarPath),
             500,
-            'Logo Maklumat belum tersedia.'
+            'Aset poster Maklumat belum tersedia.'
         );
 
         return Pdf::loadView('pdf.maklumat', [
-            'namaInstansiLevel1' => $instansiPenandaTangan->nama_instansi,
-            'logoPemko' => 'data:image/png;base64,' . base64_encode(file_get_contents($lambangPath)),
-            'logoLayanan' => 'data:image/png;base64,' . base64_encode(file_get_contents($logoLayananPath)),
+            'tanggal' => 'Batam, ' . now()->translatedFormat('d F Y'),
+            'jabatan' => $profilPenandaTangan->pangkat,
+            'nama' => $profilPenandaTangan->nama_kepala,
+            'nip' => $nip,
             'ttd' => $ttd,
-            'namaPejabat' => $profilPenandaTangan->nama_kepala,
-            'jabatanPejabat' => $profilPenandaTangan->pangkat,
         ])->setPaper('a4')->stream('Maklumat-' . $maklumat->id . '.pdf');
     }
 
