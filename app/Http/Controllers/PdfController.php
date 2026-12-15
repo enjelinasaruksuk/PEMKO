@@ -10,6 +10,7 @@ use App\Models\Sk;
 use App\Models\TandaTangan;
 use App\Traits\ResolvesInstansiId;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Log;
 
 class PdfController extends Controller
 {
@@ -91,12 +92,43 @@ class PdfController extends Controller
         $maklumat->loadMissing('instansi.induk');
         $instansiMaklumat = $maklumat->instansi;
         abort_if(! $instansiMaklumat, 404, 'Instansi Maklumat tidak ditemukan.');
+        $tampilkanDetailPenjabat = ! (
+            (int) $instansiMaklumat->level_instansi === 1
+            && mb_stripos($instansiMaklumat->nama_instansi, 'sekretariat daerah') !== false
+        );
 
         $instansiPenandaTangan = $instansiMaklumat->induk ?: $instansiMaklumat;
-        $profilPenandaTangan = ProfilUnitLayanan::where('id_instansi', $instansiPenandaTangan->id_instansi)->first();
-        abort_if(! $profilPenandaTangan, 404, 'Profil instansi level 1 belum dilengkapi.');
+        $dataPenjabatLama = blank($maklumat->nama_penjabat) || blank($maklumat->nip_penjabat);
+        $profilPenandaTangan = null;
 
-        $nip = preg_replace('/\D/', '', $profilPenandaTangan->nip ?? '');
+        if ($dataPenjabatLama || $maklumat->pangkat_penjabat === null) {
+            $profilPenandaTangan = ProfilUnitLayanan::where('id_instansi', $instansiPenandaTangan->id_instansi)->first();
+        }
+
+        if ($dataPenjabatLama) {
+            Log::warning('Maklumat lama dicetak dengan data penjabat dari profil instansi.', [
+                'maklumat_id' => $maklumat->id,
+                'id_instansi' => $maklumat->id_instansi,
+            ]);
+            abort_if(! $profilPenandaTangan, 404, 'Profil instansi level 1 belum dilengkapi.');
+
+            $nama = $profilPenandaTangan->nama_kepala;
+            $nip = preg_replace('/\D/', '', $profilPenandaTangan->nip ?? '');
+            $pangkat = $profilPenandaTangan->pangkat;
+        } else {
+            $nama = $maklumat->nama_penjabat;
+            $nip = preg_replace('/\D/', '', $maklumat->nip_penjabat);
+            $pangkat = $maklumat->pangkat_penjabat;
+
+            if (
+                $pangkat === null
+                && $profilPenandaTangan
+                && preg_replace('/\D/', '', $profilPenandaTangan->nip ?? '') === $nip
+            ) {
+                $pangkat = $profilPenandaTangan->pangkat;
+            }
+        }
+
         $ttd = $this->signatureImage($nip);
 
         $lambangPath = public_path('images/lambang-batam.png');
@@ -108,10 +140,12 @@ class PdfController extends Controller
         );
 
         return Pdf::loadView('pdf.maklumat', [
-            'tanggal' => 'Batam, ' . now()->translatedFormat('d F Y'),
-            'jabatan' => $profilPenandaTangan->pangkat,
-            'nama' => $profilPenandaTangan->nama_kepala,
+            'tanggal' => 'Batam, ' . ($maklumat->disetujui_pada ?? $maklumat->tanggal_input ?? now())->translatedFormat('d F Y'),
+            'instansi' => $instansiMaklumat->nama_instansi,
+            'nama' => $nama,
+            'pangkat' => $pangkat,
             'nip' => $nip,
+            'tampilkanDetailPenjabat' => $tampilkanDetailPenjabat,
             'ttd' => $ttd,
         ])->setPaper('a4')->stream('Maklumat-' . $maklumat->id . '.pdf');
     }

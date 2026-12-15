@@ -20,6 +20,12 @@
                         <input type="text" name="nama_penjabat_baru" class="form-control" placeholder="Masukkan Nama Pejabat" required>
                     </div>
                     <div class="mb-3">
+                        <label class="form-label small fw-semibold">Pangkat</label>
+                        <input type="text" name="pangkat_penjabat_baru" class="form-control"
+                               maxlength="150" value="{{ old('pangkat_penjabat_baru', $profilPenjabat?->pangkat ?? '') }}"
+                               placeholder="Masukkan Pangkat" required>
+                    </div>
+                    <div class="mb-3">
                         <label class="form-label small fw-semibold">NIP Pejabat</label>
                         <input type="text" name="nip_penjabat_baru" class="form-control"
                                inputmode="numeric" pattern="[0-9]{18}" maxlength="18"

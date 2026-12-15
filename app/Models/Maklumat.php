@@ -13,12 +13,15 @@ class Maklumat extends Model
         'isi_maklumat',
         'nama_penjabat',
         'nip_penjabat',
+        'pangkat_penjabat',
         'tanggal_input',
+        'disetujui_pada',
         'status',
     ];
 
     protected $casts = [
         'tanggal_input' => 'date',
+        'disetujui_pada' => 'datetime',
     ];
 
     public function instansi()

@@ -39,6 +39,7 @@
                             <th>Instansi</th>
                             <th>Maklumat</th>
                             <th class="dt-nowrap">Nama Penjabat</th>
+                            <th class="dt-nowrap">Pangkat</th>
                             <th class="dt-nowrap">Tanggal Input</th>
                             <th class="dt-nowrap">Status</th>
                             <th class="text-center" style="width:90px">Aksi</th>
@@ -54,6 +55,7 @@
                                     <div>{{ $maklumat->nama_penjabat ?? '-' }}</div>
                                     <div class="text-muted small">NIP {{ $maklumat->nip_penjabat ?? '-' }}</div>
                                 </td>
+                                <td>{{ $maklumat->pangkat_penjabat ?? '-' }}</td>
                                 <td class="dt-nowrap">{{ $maklumat->tanggal_input?->translatedFormat('d F Y') ?? '-' }}</td>
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
@@ -88,7 +90,7 @@
                             @endif
                         @empty
                             <tr>
-                                <td colspan="7">
+                                <td colspan="8">
                                     <div class="dt-empty">
                                         <i class="bi bi-inbox"></i>
                                         <div>Belum ada data maklumat.</div>

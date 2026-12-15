@@ -28,7 +28,20 @@ class MaklumatController extends Controller
 
         abort_unless($maklumat->status === 'pending', 422, 'Maklumat ini sudah diproses.');
 
-        $maklumat->update(['status' => $validated['keputusan']]);
+        if ($validated['keputusan'] === 'disetujui') {
+            abort_if(
+                blank($maklumat->nama_penjabat) || blank($maklumat->nip_penjabat),
+                422,
+                'Persetujuan ditolak: nama penjabat dan NIP harus diisi.'
+            );
+        }
+
+        $dataPembaruan = ['status' => $validated['keputusan']];
+        if ($validated['keputusan'] === 'disetujui') {
+            $dataPembaruan['disetujui_pada'] = now();
+        }
+
+        $maklumat->update($dataPembaruan);
 
         // Hanya satu maklumat aktif per instansi: yang lama dibuang saat yang baru disetujui.
         if ($validated['keputusan'] === 'disetujui') {
