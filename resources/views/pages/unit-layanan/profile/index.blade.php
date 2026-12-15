@@ -41,9 +41,7 @@
 
     <div class="row g-4">
 
-        {{-- =========================================================
-             KOLOM 1 → Identitas unit dan laman
-        ========================================================== --}}
+        {{-- KOLOM 1 → Identitas unit dan laman --}}
         <div class="col-md-4">
             <div class="profile-item">
                 <div class="profile-label">Nama Unit Layanan</div>
@@ -75,13 +73,15 @@
             @endif
         </div>
 
-        {{-- =========================================================
-             KOLOM 2 → Misi, lalu Perwali di bawahnya
-        ========================================================== --}}
+        {{-- KOLOM 2 → Alamat, kontak, misi, lalu Perwali --}}
         <div class="col-md-4">
             <div class="profile-item">
                 <div class="profile-label">Alamat</div>
                 <div class="profile-value">{{ $profile->alamat ?? '-' }}</div>
+            </div>
+            <div class="profile-item">
+                <div class="profile-label">Kode Pos</div>
+                <div class="profile-value">{{ $profile->kode_pos ?? '-' }}</div>
             </div>
             <div class="profile-item">
                 <div class="profile-label">NIP</div>
@@ -115,9 +115,7 @@
             @endif
         </div>
 
-        {{-- =========================================================
-             KOLOM 3 → Motto, Visi (+ Perda)
-        ========================================================== --}}
+        {{-- KOLOM 3 → Telepon, Motto, Visi (+ Perda) --}}
         <div class="col-md-4">
             <div class="profile-item">
                 <div class="profile-label">Telepon</div>

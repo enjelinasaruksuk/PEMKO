@@ -16,6 +16,7 @@ class ProfilUnitLayanan extends Model
         'jabatan',
         'website',
         'alamat',
+        'kode_pos',
         'nip',
         'pangkat',
         'email',

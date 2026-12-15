@@ -24,7 +24,7 @@
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label class="form-label-custom">Nama Unit Layanan</label>
-                                <input type="text" name="nama_unit" class="form-control"value="{{ old('nama_unit', $profile->nama_unit ?? auth()->user()->instansi?->nama_instansi ?? '') }}">
+                                <input type="text" name="nama_unit" class="form-control" value="{{ old('nama_unit', $profile->nama_unit ?? auth()->user()->instansi?->nama_instansi ?? '') }}">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label-custom">Nama Kepala Dinas/UUP</label>
@@ -47,8 +47,12 @@
                                 <input type="text" name="website" class="form-control" value="{{ old('website', $profile->website ?? '') }}">
                             </div>
                             <div class="mb-3">
-                                <label class="form-label-custom">Alamat</label>
+                                <label class="form-label-custom">Alamat (nama jalan saja, tanpa kata "Jalan")</label>
                                 <textarea name="alamat" class="form-control" rows="4">{{ old('alamat', $profile->alamat ?? '') }}</textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label-custom">Kode Pos</label>
+                                <input type="text" name="kode_pos" class="form-control" inputmode="numeric" maxlength="10" value="{{ old('kode_pos', $profile->kode_pos ?? '') }}">
                             </div>
                         </div>
 

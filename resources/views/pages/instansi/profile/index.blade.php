@@ -66,6 +66,10 @@
                     <div class="profile-value">{{ $profile->alamat ?? '-' }}</div>
                 </div>
                 <div class="profile-item">
+                    <div class="profile-label">Kode Pos</div>
+                    <div class="profile-value">{{ $profile->kode_pos ?? '-' }}</div>
+                </div>
+                <div class="profile-item">
                     <div class="profile-label">NIP</div>
                     <div class="profile-value">{{ $profile->nip ?? '-' }}</div>
                 </div>

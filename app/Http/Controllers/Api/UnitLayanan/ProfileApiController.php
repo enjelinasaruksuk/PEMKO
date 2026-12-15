@@ -34,6 +34,7 @@ class ProfileApiController extends Controller
      *     "jabatan": "Non PLT",
      *     "website": null,
      *     "alamat": "Jln Engku Putri",
+     *     "kode_pos": "29432",
      *     "nip": "19750101 200003 1 001",
      *     "pangkat": "Pembina Utama Muda (IV/c)",
      *     "email": "123@gmail.com",
@@ -75,7 +76,8 @@ class ProfileApiController extends Controller
      * @bodyParam nama_kepala string Nama kepala dinas/UUP. Example: Drs. Ahmad Fauzi, M.Si
      * @bodyParam jabatan string Salah satu dari: Non PLT, PLT. Example: Non PLT
      * @bodyParam website string Laman/website unit layanan.
-     * @bodyParam alamat string Alamat unit layanan.
+     * @bodyParam alamat string Alamat unit layanan (nama jalan saja).
+     * @bodyParam kode_pos string Kode pos unit layanan.
      * @bodyParam nip string NIP kepala dinas.
      * @bodyParam pangkat string Pangkat kepala dinas.
      * @bodyParam email string Email unit layanan.
@@ -98,6 +100,7 @@ class ProfileApiController extends Controller
             'jabatan' => ['nullable', 'in:Non PLT,PLT'],
             'website' => ['nullable', 'string', 'max:255'],
             'alamat' => ['nullable', 'string'],
+            'kode_pos' => ['nullable', 'string', 'max:10'],
             'nip' => ['nullable', 'string', 'max:50'],
             'pangkat' => ['nullable', 'string', 'max:100'],
             'email' => ['nullable', 'email', 'max:255'],

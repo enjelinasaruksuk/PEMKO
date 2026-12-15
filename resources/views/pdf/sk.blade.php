@@ -1,9 +1,15 @@
 @php
-    $namaKeputusan = mb_strtoupper($namaInstansiLevel1 ?: $namaUnit);
     $namaPemilikSk = trim((string) ($namaUnit ?? '')) ?: 'Instansi';
+    // Judul keputusan memakai nama jabatan dari profil pembuat SK; fallback ke nama instansi.
+    $namaKeputusan = mb_strtoupper(
+        trim((string) ($kop->nama_jabatan ?? '')) ?: ($namaInstansiLevel1 ?: $namaUnit)
+    );
     $unitUpper = mb_strtoupper($namaUnit);
-    $judulPelayanan = ($sk->label_perubahan ? 'PERUBAHAN '.$sk->label_perubahan.' ' : '')
-        .'STANDAR PELAYANAN '.$unitUpper;
+
+    // Kata "PERUBAHAN" tidak dipakai lagi; judul selalu "STANDAR PELAYANAN ...".
+    $awalanPerubahan = '';
+
+    $judulPelayanan = $awalanPerubahan.'STANDAR PELAYANAN '.$unitUpper;
     $clean = fn ($html) => strip_tags($html ?? '', '<p><br><ul><ol><li><strong><b><em><i><u>');
 
     $komponenPenyampaian = \App\Models\KomponenPelayanan::where('kategori', 'Penyampaian')
@@ -16,20 +22,49 @@
         'Undang-Undang Nomor 25 Tahun 2009 tentang Pelayanan Publik (Lembaran Negara Republik Indonesia Tahun 2009 Nomor 112, Tambahan Lembaran Negara Republik Indonesia Nomor 5038)',
         'Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah (Lembaran Negara Republik Indonesia Tahun 2014 Nomor 244, Tambahan Lembaran Negara Republik Indonesia Nomor 5587) sebagaimana telah beberapa kali diubah terakhir dengan Undang-Undang Nomor 6 Tahun 2023 tentang Penetapan Peraturan Pemerintah Pengganti Undang-Undang Nomor 2 Tahun 2022 tentang Cipta Kerja menjadi Undang-Undang (Lembaran Negara Republik Indonesia Tahun 2023 Nomor 41, Tambahan Lembaran Negara Republik Indonesia Nomor 6856)',
         'Peraturan Pemerintah Nomor 18 Tahun 2016 tentang Perangkat Daerah (Lembaran Negara Republik Indonesia Tahun 2016 Nomor 114, Tambahan Lembaran Negara Republik Indonesia Nomor 5888)',
-        'Peraturan Pemerintah Nomor 17 Tahun 2018 tentang Kecamatan (Lembaran Negara Republik Indonesia Tahun 2018 Nomor 73, Tambahan Lembaran Negara Republik Indonesia Nomor 6206)',
         'Peraturan Menteri Aparatur Sipil Negara dan Reformasi Birokrasi Nomor 15 Tahun 2014 tentang Pedoman Standar Pelayanan (Berita Negara Republik Indonesia Tahun 2014 Nomor 615)',
         'Peraturan Menteri Dalam Negeri Nomor 80 Tahun 2015 tentang Pembentukan Produk Hukum Daerah (Berita Negara Republik Indonesia Tahun 2015 Nomor 2036) sebagaimana telah diubah dengan Peraturan Menteri Dalam Negeri Nomor 120 Tahun 2018 tentang Perubahan atas Peraturan Menteri Dalam Negeri Nomor 80 Tahun 2015 tentang Pembentukan Produk Hukum Daerah (Berita Negara Republik Indonesia Tahun 2018 Nomor 157)',
+        'Peraturan Daerah Kota Batam Nomor 1 Tahun 2014 tentang Penyelenggaraan Pelayanan Publik (Lembaran Daerah Kota Batam Tahun 2014 Nomor 1)',
     ];
     foreach ($perdaList as $p)   { $mengingat[] = $p->tentang; }
     foreach ($perwaliList as $p) { $mengingat[] = $p->tentang; }
+
+    $itemPenyampaian = ['Persyaratan', 'Sistem, mekanisme, dan prosedur', 'Jangka waktu pelayanan', 'Biaya/tarif', 'Produk pelayanan', 'Penanganan pengaduan, saran dan masukan/apresiasi'];
+    $itemPengelolaan = ['Dasar hukum', 'Sarana dan prasarana', 'Kompetensi pelaksana', 'Pengawasan internal', 'Jumlah pelaksana', 'Jaminan pelaksana', 'Jaminan keamanan dan keselamatan pelayanan', 'Evaluasi kinerja pelaksana'];
 @endphp
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
 <style>
+    @font-face {
+        font-family: 'Bookman Old Style';
+        font-style: normal;
+        font-weight: normal;
+        src: url('{{ public_path('fonts/BOOKOS.TTF') }}') format('truetype');
+    }
+    @font-face {
+        font-family: 'Bookman Old Style';
+        font-style: normal;
+        font-weight: bold;
+        src: url('{{ public_path('fonts/BOOKOSB.TTF') }}') format('truetype');
+    }
+    @font-face {
+        font-family: 'Bookman Old Style';
+        font-style: italic;
+        font-weight: normal;
+        src: url('{{ public_path('fonts/BOOKOSI.TTF') }}') format('truetype');
+    }
+    @font-face {
+        font-family: 'Bookman Old Style';
+        font-style: italic;
+        font-weight: bold;
+        src: url('{{ public_path('fonts/BOOKOSBI.TTF') }}') format('truetype');
+    }
+
     @page { margin: 2cm 2.5cm; }
-    body { font-family: "Times", serif; font-size: 12pt; line-height: 1.3; }
+    body, table, td, th, div, p, li { font-family: 'Bookman Old Style', 'Times', serif; font-size: 12pt; }
+    body { line-height: 1.3; }
     .c { text-align:center; font-weight:bold; }
     .j { text-align: justify; }
     td { vertical-align: top; }
@@ -41,9 +76,14 @@
     .grp { font-weight:bold; }
     .sk { border-collapse:collapse; border-spacing:0; width:100%; }
     .sk td { vertical-align:top; padding:0 0 6px 0; line-height:1.3; }
-    .sk table td { padding:0 0 2px 0; }
+    .sk tr { page-break-inside: avoid; }
+    .sub td { padding-bottom:2px; }
     .uraian p, .uraian ul, .uraian ol { margin:0 0 4px 0; padding:0; }
     .uraian ul, .uraian ol { padding-left:16px; }
+
+    /* Kepala lampiran: label | titik dua | isi */
+    .lamp { border-collapse:collapse; width:100%; line-height:1.25; }
+    .lamp td { vertical-align:top; padding:0 0 3px 0; text-align:justify; }
 </style>
 </head>
 <body>
@@ -89,73 +129,94 @@
 @php
     $adaPencabutan = $sk->jenis_sk === 'Menggantikan SK Sebelumnya' && $sk->no_sk_sebelumnya;
 @endphp
+
+{{--
+    Tabel diktum dibuat datar (4 kolom: label | nomor | huruf | isi) supaya setiap
+    butir adalah baris kecil dan bisa terbelah antar halaman. Baris pertama hanya
+    mengunci lebar kolom untuk DomPDF.
+--}}
 <table class="sk">
     <tr>
-        <td width="100"><b>Menetapkan :</b></td>
-        <td class="j">{{ $judulPelayanan }} DI LINGKUNGAN PEMERINTAH KOTA BATAM.</td>
+        <td width="100" style="padding:0; font-size:1px; line-height:1px;"></td>
+        <td width="26" style="padding:0; font-size:1px; line-height:1px;"></td>
+        <td width="26" style="padding:0; font-size:1px; line-height:1px;"></td>
+        <td style="padding:0; font-size:1px; line-height:1px;"></td>
+    </tr>
+
+    <tr>
+        <td><b>Menetapkan :</b></td>
+        <td colspan="3" class="j">{{ $judulPelayanan }} DI LINGKUNGAN PEMERINTAH KOTA BATAM.</td>
     </tr>
     <tr>
         <td><b>KESATU :</b></td>
-        <td class="j">Standar Pelayanan {{ $namaUnit }} sebagaimana tercantum dalam Lampiran Keputusan ini.</td>
+        <td colspan="3" class="j">Standar Pelayanan {{ $namaUnit }} sebagaimana tercantum dalam Lampiran Keputusan ini.</td>
     </tr>
     <tr>
         <td><b>KEDUA :</b></td>
-        <td class="j">Standar pelayanan yang dimaksud pada DIKTUM KESATU mempunyai komponen standar pelayanan sebagaimana diatur dalam Undang-Undang Nomor 25 Tahun 2009, dalam peraturan tersebut komponen standar pelayanan dibedakan menjadi 2 bagian.</td>
+        <td colspan="3" class="j">Standar pelayanan yang dimaksud pada DIKTUM KESATU mempunyai komponen standar pelayanan sebagaimana diatur dalam Undang-Undang Nomor 25 Tahun 2009, dalam peraturan tersebut komponen standar pelayanan dibedakan menjadi 2 bagian.</td>
     </tr>
-    <tr>
+
+    {{-- KETIGA --}}
+    <tr class="sub">
         <td><b>KETIGA :</b></td>
-        <td>
-            <div class="j" style="margin-bottom:2px;">Komponen standar pelayanan sebagaimana dimaksud pada DIKTUM KEDUA, sebagai berikut:</div>
-            <table class="sk" width="100%">
-                <tr>
-                    <td width="22">1.</td>
-                    <td class="j">Komponen standar pelayanan yang terkait dengan proses penyampaian (<i>Service point</i>) meliputi;
-                        <table class="sk" width="100%">
-                            @foreach (['Persyaratan', 'Sistem, mekanisme, dan prosedur', 'Jangka waktu pelayanan', 'Biaya/tarif', 'Produk pelayanan', 'Penanganan pengaduan, saran dan masukan/apresiasi'] as $teks)
-                            <tr><td width="22">{{ chr(97 + $loop->index) }}.</td><td class="j">{{ $teks }}</td></tr>
-                            @endforeach
-                        </table>
-                    </td>
-                </tr>
-                <tr>
-                    <td>2.</td>
-                    <td class="j">Komponen standar pelayanan yang terkait dengan proses pengelolaan pelayanan (<i>Manufacturing</i>) meliputi;
-                        <table class="sk" width="100%">
-                            @foreach (['Dasar hukum', 'Sarana dan prasarana', 'Kompetensi pelaksana', 'Pengawasan internal', 'Jumlah pelaksana', 'Jaminan pelaksana', 'Jaminan keamanan dan keselamatan pelayanan', 'Evaluasi kinerja pelaksana'] as $teks)
-                            <tr><td width="22">{{ chr(97 + $loop->index) }}.</td><td class="j">{{ $teks }}{{ $loop->last ? '.' : '' }}</td></tr>
-                            @endforeach
-                        </table>
-                    </td>
-                </tr>
-            </table>
-        </td>
+        <td colspan="3" class="j">Komponen standar pelayanan sebagaimana dimaksud pada DIKTUM KEDUA, sebagai berikut:</td>
     </tr>
-    <tr>
-        <td><b>KEEMPAT :</b></td>
-        <td>
-            <div class="j" style="margin-bottom:2px;">Jenis standar pelayanan yang ada di {{ $namaUnit }} di Lingkungan Pemerintah Kota Batam, sebagai berikut:</div>
-            <table class="sk" width="100%">
-                @forelse ($layananList as $i => $l)
-                <tr><td width="22">{{ $i + 1 }}.</td><td class="j">{{ mb_strtoupper($l->nama_layanan) }}</td></tr>
-                @empty
-                <tr><td colspan="2"><i>(belum ada layanan yang diinput)</i></td></tr>
-                @endforelse
-            </table>
-        </td>
+    <tr class="sub">
+        <td></td>
+        <td>1.</td>
+        <td colspan="2" class="j">Komponen standar pelayanan yang terkait dengan proses penyampaian (<i>Service point</i>) meliputi;</td>
     </tr>
+    @foreach ($itemPenyampaian as $teks)
+    <tr class="sub">
+        <td></td><td></td>
+        <td>{{ chr(97 + $loop->index) }}.</td>
+        <td class="j">{{ $teks }}</td>
+    </tr>
+    @endforeach
+    <tr class="sub">
+        <td></td>
+        <td style="padding-top:4px;">2.</td>
+        <td colspan="2" class="j" style="padding-top:4px;">Komponen standar pelayanan yang terkait dengan proses pengelolaan pelayanan (<i>Manufacturing</i>) meliputi;</td>
+    </tr>
+    @foreach ($itemPengelolaan as $teks)
+    <tr class="sub">
+        <td></td><td></td>
+        <td>{{ chr(97 + $loop->index) }}.</td>
+        <td class="j">{{ $teks }}{{ $loop->last ? '.' : '' }}</td>
+    </tr>
+    @endforeach
+
+    {{-- KEEMPAT --}}
+    <tr class="sub">
+        <td style="padding-top:6px;"><b>KEEMPAT :</b></td>
+        <td colspan="3" class="j" style="padding-top:6px;">Jenis standar pelayanan yang ada di {{ $namaUnit }} di Lingkungan Pemerintah Kota Batam, sebagai berikut:</td>
+    </tr>
+    @forelse ($layananList as $i => $l)
+    <tr class="sub">
+        <td></td>
+        <td>{{ $i + 1 }}.</td>
+        <td colspan="2" class="j">{{ mb_strtoupper($l->nama_layanan) }}</td>
+    </tr>
+    @empty
+    <tr class="sub">
+        <td></td>
+        <td colspan="3"><i>(belum ada layanan yang diinput)</i></td>
+    </tr>
+    @endforelse
+
     <tr>
-        <td><b>KELIMA :</b></td>
-        <td class="j">Bentuk/Format Surat sebagaimana dimaksud pada DIKTUM KEEMPAT sesuai dengan format pada lampiran atau peraturan perundang-undangan yang berlaku.</td>
+        <td style="padding-top:6px;"><b>KELIMA :</b></td>
+        <td colspan="3" class="j" style="padding-top:6px;">Bentuk/Format Surat sebagaimana dimaksud pada DIKTUM KEEMPAT sesuai dengan format pada lampiran atau peraturan perundang-undangan yang berlaku.</td>
     </tr>
     @if ($adaPencabutan)
     <tr>
         <td><b>KEENAM :</b></td>
-        <td class="j">Pada saat Keputusan ini mulai berlaku, Keputusan {{ $namaPemilikSk }} Kota Batam Nomor {{ $sk->no_sk_sebelumnya }} dicabut dan dinyatakan tidak berlaku.</td>
+        <td colspan="3" class="j">Pada saat Keputusan ini mulai berlaku, Keputusan {{ $namaPemilikSk }} Kota Batam Nomor {{ $sk->no_sk_sebelumnya }} dicabut dan dinyatakan tidak berlaku.</td>
     </tr>
     @endif
     <tr>
         <td><b>{{ $adaPencabutan ? 'KETUJUH' : 'KEENAM' }} :</b></td>
-        <td class="j">Keputusan ini mulai berlaku pada tanggal ditetapkan.</td>
+        <td colspan="3" class="j">Keputusan ini mulai berlaku pada tanggal ditetapkan.</td>
     </tr>
 </table>
 
@@ -163,29 +224,41 @@
 
 {{-- ============ LAMPIRAN PER LAYANAN ============ --}}
 @foreach ($layananList as $i => $l)
+@php
+    $judulLampiran = $awalanPerubahan
+        .'STANDAR PELAYANAN (SP) '.mb_strtoupper($l->nama_layanan)
+        .' KOTA BATAM TAHUN '.$sk->tanggal_sk->format('Y');
+
+    // Judul panjang: blok kepala dilebarkan lagi.
+    $lebarKosong = mb_strlen($judulLampiran) > 90 ? 30 : 40;
+@endphp
 <div style="page-break-before: always;">
-    <table width="100%" style="border-collapse:collapse; table-layout:fixed;">
+    <table width="100%" style="border-collapse:collapse;">
         <tr>
-            <td width="48%"></td>
-            <td width="52%" align="left" valign="top">
-                <div style="font-weight:bold; margin-bottom:4px;">LAMPIRAN : KEPUTUSAN {{ mb_strtoupper($namaPemilikSk) }}</div>
-                <table style="font-size:11pt; border-collapse:collapse; line-height:1.25;">
+            <td width="{{ $lebarKosong }}%"></td>
+            <td width="{{ 100 - $lebarKosong }}%" align="left" valign="top">
+                <table class="lamp" width="100%">
+                    <tr style="font-weight:bold;">
+                        <td width="80" align="left" style="text-align:left;">LAMPIRAN</td>
+                        <td width="14" align="left" style="text-align:left;">:</td>
+                        <td>KEPUTUSAN {{ mb_strtoupper($namaPemilikSk) }}</td>
+                    </tr>
                     <tr>
-                        <td width="62">NOMOR</td>
-                        <td width="8">:</td>
+                        <td align="left" style="text-align:left;">NOMOR</td>
+                        <td align="left" style="text-align:left;">:</td>
                         <td>{{ $sk->no_sk }}</td>
                     </tr>
                     <tr>
-                        <td>TENTANG</td>
-                        <td>:</td>
-                        <td>{{ $sk->label_perubahan ? 'PERUBAHAN '.$sk->label_perubahan.' ' : '' }}STANDAR PELAYANAN (SP)<br>{{ mb_strtoupper($l->nama_layanan) }}<br>KOTA BATAM TAHUN {{ $sk->tanggal_sk->format('Y') }}</td>
+                        <td align="left" style="text-align:left;">TENTANG</td>
+                        <td align="left" style="text-align:left;">:</td>
+                        <td>{{ $judulLampiran }}</td>
                     </tr>
                 </table>
             </td>
         </tr>
     </table>
     <br>
-    <div class="c">{{ $sk->label_perubahan ? 'PERUBAHAN '.$sk->label_perubahan.' ' : '' }}STANDAR PELAYANAN (SP)<br>{{ mb_strtoupper($l->nama_layanan) }}</div>
+    <div class="c">{{ $awalanPerubahan }}STANDAR PELAYANAN (SP)<br>{{ mb_strtoupper($l->nama_layanan) }}</div>
     <br>
 
         @php($komponenMap = $l->komponenMap())

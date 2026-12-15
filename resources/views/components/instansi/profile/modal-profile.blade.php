@@ -47,8 +47,12 @@
                                 <input type="text" name="website" class="form-control" value="{{ old('website', $profile->website ?? '') }}">
                             </div>
                             <div class="mb-3">
-                                <label class="form-label-custom">Alamat</label>
+                                <label class="form-label-custom">Alamat (nama jalan saja, tanpa kata "Jalan")</label>
                                 <textarea name="alamat" class="form-control" rows="4">{{ old('alamat', $profile->alamat ?? '') }}</textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label-custom">Kode Pos</label>
+                                <input type="text" name="kode_pos" class="form-control" inputmode="numeric" maxlength="10" value="{{ old('kode_pos', $profile->kode_pos ?? '') }}">
                             </div>
                         </div>
 

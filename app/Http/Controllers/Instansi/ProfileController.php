@@ -44,6 +44,7 @@ class ProfileController extends Controller
             'jabatan' => ['nullable', 'in:Non PLT,PLT'],
             'website' => ['nullable', 'string', 'max:255'],
             'alamat' => ['nullable', 'string'],
+            'kode_pos' => ['nullable', 'string', 'max:10'],
             'nip' => ['nullable', 'string', 'max:50'],
             'pangkat' => ['nullable', 'string', 'max:100'],
             'email' => ['nullable', 'email', 'max:255'],
