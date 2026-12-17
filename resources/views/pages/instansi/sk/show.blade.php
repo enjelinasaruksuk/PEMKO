@@ -63,20 +63,23 @@
                                 <a href="{{ route('pdf.sk.draft', $sk->id) }}" target="_blank" class="sk-icon-btn view" title="Lihat draft SK">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                @endif
-                                @if ($sk->status === 'Aktif' && $sk->pengesahan === 'Sudah disetujui' && $sk->konfirmasi === 'Sudah disetujui')
+                                <button type="button" class="sk-icon-btn view" data-bs-toggle="modal"
+                                    data-bs-target="#modalApprovalSk{{ $sk->id }}" title="Setujui atau kembalikan SK">
+                                    <i class="bi bi-journal-check"></i>
+                                </button>
+                                @elseif ($sk->review_status === 'disetujui'
+                                    && $sk->pengesahan === 'Sudah disetujui'
+                                    && $sk->konfirmasi === 'Sudah disetujui')
                                 <a href="{{ route('pdf.sk', $sk->id) }}" target="_blank" class="sk-icon-btn pdf" title="Cetak SK">
                                     <i class="bi bi-file-earmark-pdf"></i>
                                 </a>
                                 @endif
-                                <button type="button" class="sk-icon-btn view" data-bs-toggle="modal"
-                                    data-bs-target="#modalApprovalSk{{ $sk->id }}" title="Setujui atau batalkan pengesahan">
-                                    <i class="bi bi-journal-check"></i>
-                                </button>
                             </div>
                         </td>
                     </tr>
-                    <x-instansi.sk.modal-approval :sk="$sk" :unit="$unit" />
+                    @if ($sk->review_status === 'menunggu_instansi')
+                        <x-instansi.sk.modal-approval :sk="$sk" :unit="$unit" />
+                    @endif
                     @empty
                     <tr>
                         <td colspan="7" class="text-center">

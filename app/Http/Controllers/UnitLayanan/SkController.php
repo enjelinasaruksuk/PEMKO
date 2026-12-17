@@ -21,10 +21,16 @@ class SkController extends Controller
 {
     use ResolvesInstansiId;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $statusFilter = $request->query('status');
+        if (! in_array($statusFilter, ['Aktif', 'Tidak Aktif'], true)) {
+            $statusFilter = null;
+        }
+
         $skList = Sk::query()
             ->milikInstansi($this->currentInstansiId())
+            ->when($statusFilter, fn ($query) => $query->where('status', $statusFilter))
             ->with(['instansi', 'messages'])
             ->withCount('pelayanan')
             ->latest('tanggal_sk')
@@ -32,7 +38,7 @@ class SkController extends Controller
 
         $namaUnit = auth()->user()->instansi?->nama_instansi ?? 'Unit Layanan';
 
-        return view('pages.unit-layanan.sk.index', compact('skList', 'namaUnit'));
+        return view('pages.unit-layanan.sk.index', compact('skList', 'namaUnit', 'statusFilter'));
     }
 
     public function create(): View
@@ -89,7 +95,11 @@ class SkController extends Controller
     public function updateStatus(UpdateSkStatusRequest $request, Sk $sk): RedirectResponse
     {
         $this->authorizeOwnership($sk);
-        abort_if(! $sk->isEditableByOwner(), 403, 'Status SK tidak dapat diubah saat sedang dalam proses pemeriksaan.');
+        abort_unless(
+            $sk->isEditableByOwner() || $sk->review_status === Sk::REVIEW_APPROVED,
+            403,
+            'Status SK tidak dapat diubah saat sedang dalam proses pemeriksaan.'
+        );
 
         $sk->update($request->validated());
 

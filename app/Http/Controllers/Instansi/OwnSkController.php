@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Instansi;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UnitLayanan\StoreSkRequest;
 use App\Http\Requests\UnitLayanan\UpdateSkRequest;
+use App\Http\Requests\UnitLayanan\UpdateSkStatusRequest;
 use App\Models\Pelayanan;
 use App\Models\Sk;
 use App\Traits\ResolvesInstansiId;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -17,18 +19,24 @@ class OwnSkController extends Controller
 {
     use ResolvesInstansiId;
 
-    public function index(): View
+    public function index(Request $request): View
     {
         abort_unless((int) auth()->user()->instansi?->level_instansi === 1, 403);
 
+        $statusFilter = $request->query('status');
+        if (! in_array($statusFilter, ['Aktif', 'Tidak Aktif'], true)) {
+            $statusFilter = null;
+        }
+
         $skList = Sk::query()
             ->milikInstansi($this->currentInstansiId())
+            ->when($statusFilter, fn ($query) => $query->where('status', $statusFilter))
             ->with('instansi')
             ->withCount('pelayanan')
             ->latest('tanggal_sk')
             ->get();
 
-        return view('pages.instansi.sk.own-index', compact('skList'));
+        return view('pages.instansi.sk.own-index', compact('skList', 'statusFilter'));
     }
 
     public function store(StoreSkRequest $request): RedirectResponse
@@ -59,6 +67,20 @@ class OwnSkController extends Controller
         $sk->update($data);
 
         return redirect()->route('instansi.own_sk.index')->with('success', 'Data SK berhasil diperbarui.');
+    }
+
+    public function updateStatus(UpdateSkStatusRequest $request, Sk $sk): RedirectResponse
+    {
+        $this->authorizeOwnership($sk);
+        abort_unless(
+            $sk->isEditableByOwner() || $sk->review_status === Sk::REVIEW_APPROVED,
+            403,
+            'Status SK tidak dapat diubah saat sedang dalam proses pemeriksaan.'
+        );
+
+        $sk->update($request->validated());
+
+        return redirect()->route('instansi.own_sk.index')->with('success', 'Status SK berhasil diperbarui.');
     }
 
     public function destroy(Sk $sk): RedirectResponse

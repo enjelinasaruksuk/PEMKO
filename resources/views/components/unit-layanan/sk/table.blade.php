@@ -1,4 +1,4 @@
-@props(['skList'])
+@props(['skList', 'statusFilter' => null])
 
 <div class="sk-card">
 
@@ -14,9 +14,20 @@
             <span>entries</span>
         </div>
 
-        <div class="sk-search">
-            <i class="bi bi-search"></i>
-            <input type="text" id="skSearch" placeholder="Search:" autocomplete="off">
+        <div class="d-flex align-items-center gap-3 flex-wrap justify-content-end">
+            <form method="GET" action="{{ route('unit_layanan.sk.index') }}" class="d-flex align-items-center gap-2">
+                <label for="skStatusFilter" class="mb-0">Status</label>
+                <select id="skStatusFilter" name="status" class="sk-select sk-status-select" onchange="this.form.submit()">
+                    <option value="" @selected(empty($statusFilter))>Semua</option>
+                    <option value="Aktif" @selected(($statusFilter ?? null) === 'Aktif')>Aktif</option>
+                    <option value="Tidak Aktif" @selected(($statusFilter ?? null) === 'Tidak Aktif')>Tidak Aktif</option>
+                </select>
+            </form>
+
+            <div class="sk-search">
+                <i class="bi bi-search"></i>
+                <input type="text" id="skSearch" placeholder="Search:" autocomplete="off">
+            </div>
         </div>
     </div>
 
@@ -61,7 +72,7 @@
                             <span class="status-inactive"><i class="bi bi-x-circle"></i> Tidak Aktif</span>
                             @endif
 
-                            @if ($sk->isEditableByOwner())
+                            @if ($sk->isEditableByOwner() || $sk->review_status === \App\Models\Sk::REVIEW_APPROVED)
                             <button type="button" class="sk-icon-btn edit" title="Ubah Status"
                                 data-bs-toggle="modal" data-bs-target="#statusModal"
                                 data-status-id="{{ $sk->id }}" data-status="{{ $sk->status }}">
@@ -94,9 +105,7 @@
                     </td>
 
                     <td class="text-center">
-                        @if (($sk->status ?? '') !== 'Aktif')
-                        <span class="approval disabled">-</span>
-                        @elseif (($sk->pengesahan ?? '') === 'Sudah disetujui'
+                        @if (($sk->pengesahan ?? '') === 'Sudah disetujui'
                             && ($sk->konfirmasi ?? 'Menunggu') === 'Sudah disetujui')
                         <div class="sk-confirmation">
                             <a href="{{ route('pdf.sk', $sk->id) }}" target="_blank"
@@ -107,6 +116,8 @@
                                 <i class="bi bi-check-circle"></i>
                             </span>
                         </div>
+                        @elseif (($sk->status ?? '') !== 'Aktif')
+                        <span class="approval disabled">Tidak aktif</span>
                         @elseif ($sk->review_status === 'menunggu_admin')
                         <div class="sk-confirmation">
                             <span class="approval pending"><i class="bi bi-clock"></i> Menunggu Admin</span>
@@ -143,6 +154,7 @@
                                class="sk-icon-btn view" title="Kelola layanan pada SK">
                                 <i class="bi bi-clipboard"></i>
                             </a>
+                            @endif
                             @if (($sk->review_status ?? '') === 'disetujui' && ($sk->konfirmasi ?? '') === 'Sudah disetujui')
                             <a href="{{ route('pdf.sk', $sk->id) }}"
                                 target="_blank"
@@ -155,7 +167,7 @@
                                 <i class="bi bi-file-earmark-pdf"></i>
                             </span>
                             @endif
-                            @if ($sk->isEditableByOwner())
+                            @if (($sk->status ?? '') === 'Aktif' && $sk->isEditableByOwner())
                             <button type="button" class="sk-icon-btn edit" title="Edit"
                                 data-bs-toggle="modal" data-bs-target="#skModal"
                                 data-sk-id="{{ $sk->id }}"
@@ -177,7 +189,6 @@
                                     <i class="bi bi-send"></i>
                                 </button>
                             </form>
-                            @endif
                             @endif
                             @endif
                             <button type="button" class="sk-icon-btn delete" title="Hapus"

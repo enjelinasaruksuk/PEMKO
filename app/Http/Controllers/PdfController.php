@@ -19,8 +19,7 @@ class PdfController extends Controller
     public function sk(Sk $sk)
     {
         abort_unless(
-            $sk->status === 'Aktif'
-                && $sk->review_status === Sk::REVIEW_APPROVED
+            $sk->review_status === Sk::REVIEW_APPROVED
                 && $sk->pengesahan === 'Sudah disetujui'
                 && $sk->konfirmasi === 'Sudah disetujui',
             403,
@@ -59,6 +58,10 @@ class PdfController extends Controller
         $this->authorizeAkses($sk);
 
         $kop = ProfilUnitLayanan::where('id_instansi', $unit->id_instansi)->first();
+        $instansiPenandaTangan = $unit->induk ?: $unit;
+        $profilPenandaTangan = ProfilUnitLayanan::where('id_instansi', $instansiPenandaTangan->id_instansi)->first();
+        $jabatanTtd = trim((string) ($profilPenandaTangan?->nama_jabatan ?: $profilPenandaTangan?->nama_unit));
+        $jabatanTtd = preg_replace('/^\s*Plt\.?\s*/i', '', $jabatanTtd);
 
         abort_if(! $kop, 404, 'Profil pemilik SK belum dilengkapi, kop surat belum bisa dibuat.');
         $perdaList = Perda::where('id_instansi', $unit->id_instansi)->orderBy('id')->get();
@@ -80,6 +83,7 @@ class PdfController extends Controller
             'layananList' => $sk->pelayanan()->with('details')->orderBy('nama_layanan')->get(),
             'perdaList' => $perdaList,
             'namaInstansiLevel1' => $namaInstansiLevel1,
+            'jabatanTtd' => $jabatanTtd,
             'perwaliList' => $perwaliList,
         ])->setPaper('a4')->stream(($preview ? 'Draf-SK-' : 'SK-') . $sk->id . '.pdf');
     }

@@ -1,7 +1,9 @@
 @php
-    // Nama jabatan penandatangan (sudah termasuk "Plt." bila PLT, disimpan saat SK disetujui).
-    // Draf/preview belum punya snapshot, jadi fallback ke nama instansi level 1.
-    $jabatanTtd = trim((string) ($sk->ttd_jabatan ?? '')) ?: ($namaInstansiLevel1 ?? '');
+    // Jabatan mengikuti profil penandatangan terkini; snapshot lama jadi fallback.
+    // Awalan Plt. tidak dicetak pada blok tanda tangan.
+    $jabatanTtdSnapshot = preg_replace('/^\s*Plt\.?\s*/i', '', (string) ($sk->ttd_jabatan ?? ''));
+    $jabatanTtd = trim((string) ($jabatanTtd ?? ''))
+        ?: (trim($jabatanTtdSnapshot) ?: ($namaInstansiLevel1 ?? ''));
 
     // Khusus Sekretariat Daerah (Sekda): hanya nama, tanpa pangkat dan NIP.
     $hanyaNama = \Illuminate\Support\Str::contains(

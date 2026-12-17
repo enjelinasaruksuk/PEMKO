@@ -263,6 +263,12 @@
     outline: none;
 }
 
+.sk-status-select {
+    width: 140px;
+    min-width: 140px;
+    flex: 0 0 140px;
+}
+
 .sk-search {
     width: 160px;
     height: 30px;

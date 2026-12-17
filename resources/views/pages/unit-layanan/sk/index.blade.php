@@ -102,7 +102,7 @@
         {{-- TABLE --}}
 
        {{-- TABLE --}}
-<x-unit-layanan.sk.table :sk-list="$skList" />
+<x-unit-layanan.sk.table :sk-list="$skList" :status-filter="$statusFilter" />
 
     </div>
 

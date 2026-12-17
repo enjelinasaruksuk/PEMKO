@@ -62,6 +62,7 @@ Route::middleware(['auth', 'active-account', 'role:instansi', 'no-cache'])
         Route::get('/pengesahan-sk/milik-instansi', [OwnSkController::class, 'index'])->name('own_sk.index');
         Route::post('/pengesahan-sk/milik-instansi', [OwnSkController::class, 'store'])->name('own_sk.store');
         Route::put('/pengesahan-sk/milik-instansi/{sk}', [OwnSkController::class, 'update'])->name('own_sk.update');
+        Route::put('/pengesahan-sk/milik-instansi/{sk}/status', [OwnSkController::class, 'updateStatus'])->name('own_sk.status');
         Route::delete('/pengesahan-sk/milik-instansi/{sk}', [OwnSkController::class, 'destroy'])->name('own_sk.destroy');
         Route::post('/pengesahan-sk/milik-instansi/{sk}/kirim', [OwnSkController::class, 'submit'])->name('own_sk.submit');
         Route::get('/pengesahan-sk/milik-instansi/{sk}/layanan', [OwnSkController::class, 'layanan'])->name('own_sk.layanan');

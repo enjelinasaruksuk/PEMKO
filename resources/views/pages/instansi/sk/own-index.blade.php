@@ -39,7 +39,17 @@
 </div>
 
 <div class="card-custom p-3 p-md-4">
-    <h2 class="section-title mb-3">Daftar SK Instansi</h2>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="section-title mb-0">Daftar SK Instansi</h2>
+        <form method="GET" action="{{ route('instansi.own_sk.index') }}" class="d-flex align-items-center gap-2">
+            <label for="ownSkStatusFilter" class="form-label mb-0">Status</label>
+            <select id="ownSkStatusFilter" name="status" class="form-select own-sk-status-filter" onchange="this.form.submit()">
+                <option value="" @selected(empty($statusFilter))>Semua</option>
+                <option value="Aktif" @selected(($statusFilter ?? null) === 'Aktif')>Aktif</option>
+                <option value="Tidak Aktif" @selected(($statusFilter ?? null) === 'Tidak Aktif')>Tidak Aktif</option>
+            </select>
+        </form>
+    </div>
     <div class="table-responsive">
         <table class="table table-custom table-hover align-middle mb-0">
             <thead>
@@ -47,6 +57,7 @@
                     <th>No</th>
                     <th>Nomor SK</th>
                     <th>Tanggal</th>
+                    <th>Status</th>
                     <th>Layanan</th>
                     <th>Proses</th>
                     <th class="text-center">Aksi</th>
@@ -58,6 +69,9 @@
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $sk->no_sk }}</td>
                     <td>{{ $sk->tanggal_sk?->format('d/m/Y') }}</td>
+                    <td>
+                        <span class="badge {{ $sk->status === 'Aktif' ? 'bg-success' : 'bg-secondary' }}">{{ $sk->status }}</span>
+                    </td>
                     <td>{{ $sk->pelayanan_count }}</td>
                     <td>
                         @php
@@ -76,10 +90,28 @@
                     </td>
                     <td>
                         <div class="d-flex justify-content-center gap-1">
-                            <a href="{{ route('instansi.own_sk.layanan', $sk) }}" class="icon-action-btn view" title="Kelola layanan">
-                                <i class="bi bi-clipboard"></i>
-                            </a>
-                            @if ($sk->isEditableByOwner())
+                            @if ($sk->isEditableByOwner() || $sk->review_status === \App\Models\Sk::REVIEW_APPROVED)
+                                @php($statusBaru = $sk->status === 'Aktif' ? 'Tidak Aktif' : 'Aktif')
+                                <form method="POST" action="{{ route('instansi.own_sk.status', $sk) }}"
+                                      data-confirm
+                                      data-confirm-title="{{ $statusBaru === 'Aktif' ? 'Aktifkan SK?' : 'Nonaktifkan SK?' }}"
+                                      data-confirm-text="Status SK akan diubah menjadi {{ $statusBaru }}."
+                                      data-confirm-button="Ya, {{ $statusBaru }}">
+                                    @csrf
+                                    @method('PUT')
+                                    <input type="hidden" name="status" value="{{ $statusBaru }}">
+                                    <button type="submit" class="icon-action-btn {{ $statusBaru === 'Aktif' ? 'text-success' : 'text-warning' }}"
+                                            title="{{ $statusBaru === 'Aktif' ? 'Aktifkan SK' : 'Nonaktifkan SK' }}">
+                                        <i class="bi {{ $statusBaru === 'Aktif' ? 'bi-check-circle' : 'bi-pause-circle' }}"></i>
+                                    </button>
+                                </form>
+                            @endif
+                            @if ($sk->status === 'Aktif')
+                                <a href="{{ route('instansi.own_sk.layanan', $sk) }}" class="icon-action-btn view" title="Kelola layanan">
+                                    <i class="bi bi-clipboard"></i>
+                                </a>
+                            @endif
+                            @if ($sk->status === 'Aktif' && $sk->isEditableByOwner())
                                 <button type="button" class="icon-action-btn edit" title="Edit nomor atau tanggal"
                                         data-bs-toggle="modal" data-bs-target="#editOwnSk{{ $sk->id }}">
                                     <i class="bi bi-pencil"></i>
@@ -170,7 +202,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="text-center text-muted py-4">Belum ada SK Instansi.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted py-4">Belum ada SK Instansi.</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -55,6 +55,11 @@ class SkController extends Controller
         $request->validate(['status_approval' => ['required', 'in:disetujui,ditolak']]);
 
         abort_unless($sk->id_instansi === $unit->id_instansi, 404);
+        abort_unless(
+            $sk->review_status === Sk::REVIEW_PENDING_INSTANSI,
+            422,
+            'SK ini sudah tidak menunggu persetujuan Instansi.'
+        );
 
         if ($request->status_approval === 'ditolak') {
             $this->returnForRevision($sk);
@@ -62,11 +67,6 @@ class SkController extends Controller
             return back()->with('success', 'Pengesahan dibatalkan dan SK dikembalikan untuk diperbaiki.');
         }
 
-        abort_unless(
-            $sk->review_status === Sk::REVIEW_PENDING_INSTANSI,
-            422,
-            'SK belum diteruskan Admin untuk disetujui.'
-        );
         abort_unless($sk->status === 'Aktif', 422, 'Aktifkan SK sebelum memberikan pengesahan.');
         abort_unless($sk->pelayanan()->exists(), 422, 'Pilih minimal satu layanan sebelum SK disahkan.');
 
