@@ -165,11 +165,6 @@
                                 data-no-sk-sebelumnya="{{ $sk->no_sk_sebelumnya }}">
                                 <i class="bi bi-pencil"></i>
                             </button>
-                            <button type="button" class="sk-icon-btn delete" title="Hapus"
-                                data-bs-toggle="modal" data-bs-target="#deleteSKModal"
-                                data-delete-id="{{ $sk->id }}">
-                                <i class="bi bi-trash"></i>
-                            </button>
                             @if (($sk->status ?? '') === 'Aktif' && $sk->pelayanan_count > 0)
                             <form method="POST" action="{{ route('unit_layanan.sk.submit', $sk) }}"
                                   data-confirm
@@ -185,6 +180,11 @@
                             @endif
                             @endif
                             @endif
+                            <button type="button" class="sk-icon-btn delete" title="Hapus"
+                                data-bs-toggle="modal" data-bs-target="#deleteSKModal"
+                                data-delete-id="{{ $sk->id }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>

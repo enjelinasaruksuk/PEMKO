@@ -231,12 +231,6 @@ class SkController extends Controller
     {
         $this->authorizeOwnership($sk);
 
-        abort_if(
-            $sk->status !== 'Aktif' || ! $sk->isEditableByOwner(),
-            403,
-            'SK yang sedang diperiksa atau sudah disetujui tidak dapat dihapus.'
-        );
-
         $sk->delete();
 
         return redirect()

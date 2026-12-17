@@ -64,8 +64,6 @@ class OwnSkController extends Controller
     public function destroy(Sk $sk): RedirectResponse
     {
         $this->authorizeOwnership($sk);
-        abort_unless($sk->status === 'Aktif' && $sk->isEditableByOwner(), 403, 'SK sedang diperiksa atau sudah disetujui.');
-
         $sk->delete();
 
         return redirect()->route('instansi.own_sk.index')->with('success', 'Data SK berhasil dihapus.');

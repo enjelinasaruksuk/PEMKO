@@ -4,5 +4,17 @@
         "bold": "C:\\laragon\\www\\PEMKO\\storage\\fonts\/bookman_old_style_bold_94ab98a63150708204a6c1f7ab94b2a8",
         "italic": "C:\\laragon\\www\\PEMKO\\storage\\fonts\/bookman_old_style_italic_95056307bbf299e81d22a9382c3fefc0",
         "bold_italic": "bookman_old_style_bold_italic_8d0a3a254a29f6d06d183974b77db0dd"
+    },
+    "mkoswald": {
+        "normal": "mkoswald_normal_46b432f808e30bd64124001e33a4cc99"
+    },
+    "mkplayfair": {
+        "normal": "mkplayfair_normal_d5d114c0396d75f57cd71ab02fe2c778"
+    },
+    "mkpoppinssb": {
+        "normal": "mkpoppinssb_normal_7c40eefb3ad43ef35daf6421d661fcac"
+    },
+    "mkpoppinsmd": {
+        "normal": "mkpoppinsmd_normal_ab05fd422b0c0a82b42bd23ece1c600c"
     }
 }

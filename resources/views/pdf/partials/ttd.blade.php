@@ -24,7 +24,7 @@
             </div>
 
             {{-- gambar TTD rata kiri, sejajar dengan teks; tinggi area dan gambar diperbesar --}}
-            <div style="height:110px; margin:0; text-align:center;">
+            <div style="height:110px; margin:0; text-align:left ;">
                 @if (!empty($ttd))
                     <img src="{{ $ttd }}" style="height:105px;">
                 @endif

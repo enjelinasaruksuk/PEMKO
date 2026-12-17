@@ -84,15 +84,6 @@
                                         data-bs-toggle="modal" data-bs-target="#editOwnSk{{ $sk->id }}">
                                     <i class="bi bi-pencil"></i>
                                 </button>
-                                <form method="POST" action="{{ route('instansi.own_sk.destroy', $sk) }}"
-                                      data-confirm
-                                      data-confirm-title="Hapus SK?"
-                                      data-confirm-text="Apakah Anda yakin ingin menghapus SK ini? Data yang sudah dihapus tidak dapat dikembalikan."
-                                      data-confirm-button="Ya, Hapus">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="icon-action-btn delete" title="Hapus SK"><i class="bi bi-trash"></i></button>
-                                </form>
                                 @if ($sk->status === 'Aktif' && $sk->pelayanan_count > 0)
                                     <form method="POST" action="{{ route('instansi.own_sk.submit', $sk) }}"
                                           data-confirm
@@ -107,6 +98,15 @@
                                     </form>
                                 @endif
                             @endif
+                            <form method="POST" action="{{ route('instansi.own_sk.destroy', $sk) }}"
+                                  data-confirm
+                                  data-confirm-title="Hapus SK?"
+                                  data-confirm-text="Apakah Anda yakin ingin menghapus SK ini? Data yang sudah dihapus tidak dapat dikembalikan."
+                                  data-confirm-button="Ya, Hapus">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="icon-action-btn delete" title="Hapus SK"><i class="bi bi-trash"></i></button>
+                            </form>
                             @if ($sk->review_status === 'menunggu_instansi')
                                 <form method="POST" action="{{ route('instansi.own_sk.approve', $sk) }}">
                                     @csrf
